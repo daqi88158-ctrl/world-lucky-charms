@@ -1,0 +1,40 @@
+{
+  "name": "World Lucky - 宣纸朱金 · 东方吉运",
+  "base": "light",
+  "light": true,
+  "paintScreen": true,
+  "cursor": "#B83227",
+  "colors": {
+    "bg": "#F6F1E7",
+    "fg": "#1F1D1A",
+    "accent": "#B83227",
+    "border": "#EADBB7",
+    "userFg": "#B83227",
+    "agentFg": "#246749",
+    "addFg": "#246749",
+    "removeFg": "#B83227",
+    "lineNumFg": "#685D4C",
+    "toolFg": "#1E6495",
+    "taskFg": "#7E5C09",
+    "errorFg": "#B83227",
+    "warningFg": "#7E5C09",
+    "linkFg": "#1E6495",
+    "mutedFg": "#685D4C",
+    "dimFg": "#50473B"
+  },
+  "code": {
+    "keyword": "#A62820",
+    "string": "#246749",
+    "comment": "#685D4C",
+    "number": "#8F500D",
+    "type": "#765409",
+    "func": "#195682",
+    "atom": "#8F500D",
+    "variable": "#1F1D1A",
+    "builtin": "#1E6495",
+    "operator": "#754615",
+    "meta": "#7E5C09",
+    "property": "#1E6495",
+    "tag": "#B83227"
+  }
+}

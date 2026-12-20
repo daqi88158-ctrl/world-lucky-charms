@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "world-lucky-charms",
   "displayName": "World Lucky Charms（寰宇纳福）",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "天文星图 × 极简几何烫金纹章的 5 套全天候国家主题（3 暗 + 2 明，无界同底、不透明卡片、自适应四角文化纹章与 WCAG AAA/AA 高可读配色），内置零依赖调优与 CLI 同步引擎、28 国每日好运文化签技能。",
   "author": {
     "name": "daqi88158-ctrl",

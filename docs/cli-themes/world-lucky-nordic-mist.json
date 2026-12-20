@@ -1,0 +1,40 @@
+{
+  "name": "World Lucky - 极光晴雪 · 北欧晨曦",
+  "base": "light",
+  "light": true,
+  "paintScreen": true,
+  "cursor": "#1D5B8C",
+  "colors": {
+    "bg": "#F2F6FA",
+    "fg": "#18212C",
+    "accent": "#1D5B8C",
+    "border": "#CAD9E5",
+    "userFg": "#1D5B8C",
+    "agentFg": "#1C6B54",
+    "addFg": "#1C6B54",
+    "removeFg": "#B5352B",
+    "lineNumFg": "#566678",
+    "toolFg": "#18598A",
+    "taskFg": "#7F5B0B",
+    "errorFg": "#B5352B",
+    "warningFg": "#7F5B0B",
+    "linkFg": "#18598A",
+    "mutedFg": "#566678",
+    "dimFg": "#465566"
+  },
+  "code": {
+    "keyword": "#9E2E26",
+    "string": "#1C6B54",
+    "comment": "#566678",
+    "number": "#8A530E",
+    "type": "#6E4F0A",
+    "func": "#16507D",
+    "atom": "#8A530E",
+    "variable": "#18212C",
+    "builtin": "#18598A",
+    "operator": "#5A4B78",
+    "meta": "#7F5B0B",
+    "property": "#18598A",
+    "tag": "#B5352B"
+  }
+}

@@ -1,0 +1,38 @@
+name: Validate Plugin & WCAG Standards
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Audit (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run deterministic manifest, WCAG AAA/AA, SVG & CLI drift audit
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -B scripts/lucky_ctl.py validate
+
+      - name: Run zero-dependency regression test suite
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -B scripts/test_lucky_ctl.py

@@ -1,0 +1,40 @@
+{
+  "name": "World Lucky - 爱琴蓝眼 · 地中海守护",
+  "base": "dark",
+  "light": false,
+  "paintScreen": true,
+  "cursor": "#4BA3E3",
+  "colors": {
+    "bg": "#0E1726",
+    "fg": "#E8EEF5",
+    "accent": "#4BA3E3",
+    "border": "#1B3650",
+    "userFg": "#4BA3E3",
+    "agentFg": "#4CC99A",
+    "addFg": "#4CC99A",
+    "removeFg": "#EE7463",
+    "lineNumFg": "#90A0B8",
+    "toolFg": "#5CB4F2",
+    "taskFg": "#E3B341",
+    "errorFg": "#EE7463",
+    "warningFg": "#E3B341",
+    "linkFg": "#5CB4F2",
+    "mutedFg": "#90A0B8",
+    "dimFg": "#AEBBD0"
+  },
+  "code": {
+    "keyword": "#F07B6B",
+    "string": "#4CC99A",
+    "comment": "#90A0B8",
+    "number": "#F0A86C",
+    "type": "#EFC969",
+    "func": "#5CB4F2",
+    "atom": "#E3B341",
+    "variable": "#E8EEF5",
+    "builtin": "#66B9F5",
+    "operator": "#D6B76E",
+    "meta": "#E3B341",
+    "property": "#66B9F5",
+    "tag": "#EE7463"
+  }
+}

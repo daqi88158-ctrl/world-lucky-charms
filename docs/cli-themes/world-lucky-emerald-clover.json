@@ -1,0 +1,40 @@
+{
+  "name": "World Lucky - 翡翠四叶 · 凯尔特林语",
+  "base": "dark",
+  "light": false,
+  "paintScreen": true,
+  "cursor": "#3FC18A",
+  "colors": {
+    "bg": "#0F1A17",
+    "fg": "#E6EFEA",
+    "accent": "#3FC18A",
+    "border": "#3A3B29",
+    "userFg": "#3FC18A",
+    "agentFg": "#3FC18A",
+    "addFg": "#3FC18A",
+    "removeFg": "#EC7364",
+    "lineNumFg": "#8DA69B",
+    "toolFg": "#56B8D4",
+    "taskFg": "#D9B86C",
+    "errorFg": "#EC7364",
+    "warningFg": "#D9B86C",
+    "linkFg": "#56B8D4",
+    "mutedFg": "#8DA69B",
+    "dimFg": "#A8BEB4"
+  },
+  "code": {
+    "keyword": "#EE7A6A",
+    "string": "#52D19A",
+    "comment": "#8DA69B",
+    "number": "#E8A96B",
+    "type": "#E8CA82",
+    "func": "#56B8D4",
+    "atom": "#D9B86C",
+    "variable": "#E6EFEA",
+    "builtin": "#5CC4DF",
+    "operator": "#C8B682",
+    "meta": "#D9B86C",
+    "property": "#5CC4DF",
+    "tag": "#EC7364"
+  }
+}

@@ -25,6 +25,8 @@ description: >-
      `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --country "<关键词>"`
    - 指定日期（ISO 格式 `YYYY-MM-DD`）：
      `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --date "YYYY-MM-DD"`
+   - 终端人类直读卡片或 28 国全表速查（供用户在终端直接体验，Agent 调用默认不加 `--pretty` 以读取结构化 JSON）：
+     `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --pretty` / `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --list --pretty`
    *(若当前环境无法运行 Python，可直接读取同目录 `references/world-charms.md` 按当天日期选取。)*
 2. **严格按下方精简模板输出**（零废话、零说教、不堆鸡汤；链接中的 `<dir>` 取实际插件安装目录名，默认 `world-lucky-charms`）：
 

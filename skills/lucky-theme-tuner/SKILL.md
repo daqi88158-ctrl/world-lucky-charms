@@ -1,7 +1,7 @@
 ---
 name: lucky-theme-tuner
 description: >-
-  快速调优 World Lucky Charms（寰宇纳福）v2.1.0 主题插件：查看 5 套主题体检面板、一句话调壁纸透明度（浓/标准/极淡/Chat纯色免打扰/全部关闭）、单独开关 SVG 动效、按工作场景推荐预设，以及将任意桌面端主题同步导出到 Antigravity CLI 终端（~/.gemini/antigravity-cli/themes/）。
+  快速调优 World Lucky Charms（寰宇纳福）v2.2.0 主题插件：查看 5 套主题体检面板、一句话调壁纸透明度（浓/标准/极淡/Chat纯色免打扰/全部关闭）、单独开关 SVG 动效、输出 WCAG 对比度审计表、按工作场景推荐预设，以及将任意桌面端主题导出到 Antigravity CLI 终端并可选一键启用日夜自适应模式。
 ---
 
 # Lucky Theme Tuner（寰宇纳福主题调优器）
@@ -46,9 +46,14 @@ description: >-
   ```bash
   <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" motion <on|off> --theme <id|all>
   ```
-- **一键导出原生配色到 Antigravity CLI 终端**（按官方 `colors` + `code` Schema 写入 `~/.gemini/antigravity-cli/themes/world-lucky-<id>.json`，绝不擅自改写用户的 `settings.json`）：
+- **一键导出原生配色到 Antigravity CLI 终端**（默认仅按官方 `colors` + `code` Schema 写入 `~/.gemini/antigravity-cli/themes/world-lucky-<id>.json`，不碰 `settings.json`；若用户明确希望开启 CLI 日夜自动切换，可追加 `--apply-adaptive` 无损合并启用）：
   ```bash
   <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" export-cli --theme <id|all>
+  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" export-cli --theme all --apply-adaptive --dark gilded-midnight --light auspicious-ivory
+  ```
+- **导出完整 UI 与 18 项语法高亮 WCAG 对比度审计矩阵**：
+  ```bash
+  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" palette --theme <id|all> --format <table|markdown|json>
   ```
 - **完整插件自检（0 Error / 0 Warning 门禁）**：
   ```bash

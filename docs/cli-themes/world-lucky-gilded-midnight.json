@@ -1,0 +1,40 @@
+{
+  "name": "World Lucky - 星夜鎏金 · 寰宇纳福",
+  "base": "dark",
+  "light": false,
+  "paintScreen": true,
+  "cursor": "#E5B94C",
+  "colors": {
+    "bg": "#121723",
+    "fg": "#EAE6DC",
+    "accent": "#E5B94C",
+    "border": "#403B2C",
+    "userFg": "#E5B94C",
+    "agentFg": "#4CC990",
+    "addFg": "#4CC990",
+    "removeFg": "#EB6E5C",
+    "lineNumFg": "#909AB0",
+    "toolFg": "#4DA3E0",
+    "taskFg": "#E5B94C",
+    "errorFg": "#EB6E5C",
+    "warningFg": "#E5B94C",
+    "linkFg": "#4DA3E0",
+    "mutedFg": "#909AB0",
+    "dimFg": "#B0B8C9"
+  },
+  "code": {
+    "keyword": "#EE7362",
+    "string": "#4CC990",
+    "comment": "#909AB0",
+    "number": "#F0A868",
+    "type": "#F0CA6C",
+    "func": "#4DA3E0",
+    "atom": "#E5B94C",
+    "variable": "#EAE6DC",
+    "builtin": "#5BB0EB",
+    "operator": "#DAB670",
+    "meta": "#E5B94C",
+    "property": "#5BB0EB",
+    "tag": "#EB6E5C"
+  }
+}

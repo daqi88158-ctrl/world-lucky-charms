@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""World Lucky Charms (v2.1.0) — Deterministic Plugin Control & Validation CLI.
+"""World Lucky Charms (v2.2.0) — Deterministic Plugin Control & Validation CLI.
 
 Zero external dependencies (Python 3 stdlib only).
 Subcommands:
-  status                         Inspect all 5 themes, opacity, motion, CLI sync & WCAG health
-  opacity <preset> [--theme ID]  Presets: rich | standard | subtle | chat-off | all-off
-  motion <on|off> [--theme ID]   Toggle SVG animations while keeping prefers-reduced-motion
-  export-cli [--theme ID]        Export native JSON themes to ~/.gemini/antigravity-cli/themes/
-  draw [--date|--random|--country] Draw a daily cultural lucky charm from 28-country database
-  validate                       Run strict 0-error/0-warning theme, SVG & manifest audit
+  status                                  Inspect all 5 themes, opacity, motion, CLI sync & WCAG health
+  opacity <preset> [--theme ID]           Presets: rich | standard | subtle | chat-off | all-off
+  motion <on|off> [--theme ID]            Toggle SVG animations while keeping prefers-reduced-motion
+  export-cli [--theme ID] [--apply-adaptive] Export native JSON themes to Antigravity CLI (& optional adaptive mode)
+  draw [--date|--random|--country|--list] [--pretty] Draw or list cultural lucky charms from 28-country database
+  palette [--theme ID] [--format FMT]     Audit full UI & 18-token syntax WCAG contrast ratios
+  validate                                Run strict 0-error/0-warning theme, SVG, CLI bundle & manifest audit
 """
 
 from __future__ import annotations
@@ -27,8 +28,12 @@ from pathlib import Path
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 THEMES_DIR = PLUGIN_ROOT / "themes"
 ASSETS_DIR = PLUGIN_ROOT / "assets"
+DOCS_DIR = PLUGIN_ROOT / "docs"
+BUNDLED_CLI_DIR = DOCS_DIR / "cli-themes"
 CHARMS_MD = PLUGIN_ROOT / "skills" / "daily-lucky-charm" / "references" / "world-charms.md"
-CLI_THEMES_DIR = Path.home() / ".gemini" / "antigravity-cli" / "themes"
+CLI_ROOT_DIR = Path.home() / ".gemini" / "antigravity-cli"
+CLI_THEMES_DIR = CLI_ROOT_DIR / "themes"
+CLI_SETTINGS_PATH = CLI_ROOT_DIR / "settings.json"
 
 THEME_ASSET_PREFIX = {
     "gilded-midnight": "midnight",
@@ -37,6 +42,14 @@ THEME_ASSET_PREFIX = {
     "aegean-nazar": "aegean",
     "nordic-mist": "nordic",
 }
+
+THEME_ORDER = (
+    "gilded-midnight",
+    "auspicious-ivory",
+    "emerald-clover",
+    "aegean-nazar",
+    "nordic-mist",
+)
 
 OFFICIAL_SYNTAX_KEYS = {
     "comment", "punctuation", "property", "deleted", "inserted", "tag",
@@ -121,7 +134,6 @@ def strip_jsonc(text: str) -> str:
             out.append(ch)
             i += 1
     cleaned = "".join(out)
-    # Remove trailing commas before closing } or ] outside strings
     res: list[str] = []
     i = 0
     n = len(cleaned)
@@ -148,7 +160,7 @@ def strip_jsonc(text: str) -> str:
             while j < n and cleaned[j] in " \t\r\n":
                 j += 1
             if j < n and cleaned[j] in "}]":
-                i += 1  # skip trailing comma
+                i += 1
             else:
                 res.append(ch)
                 i += 1
@@ -190,7 +202,6 @@ def format_theme_json(data: dict, header_comment: str = "") -> str:
     body = json.dumps(data, indent=2, ensure_ascii=False)
     if header_comment:
         body = body.replace("{\n", f"{{\n  {header_comment}\n", 1)
-    # Verify round-trip parse before writing to disk
     json.loads(strip_jsonc(body))
     return body + "\n"
 
@@ -258,6 +269,55 @@ def theme_min_cr(data: dict) -> tuple[float, float]:
     return body_min, all_min
 
 
+def build_cli_theme_dict(data: dict) -> dict:
+    """Build native Antigravity CLI theme object matching https://antigravity.google/docs/themes.md."""
+    s = data["seeds"]
+    syn = data["syntax"]
+    bg = s["background"]
+    is_light = data["mode"].lower() == "light"
+    border_hex = blend_rgba_over_rgb(s["cardBorder"], bg)
+    return {
+        "name": f"World Lucky - {data['label']}",
+        "base": "light" if is_light else "dark",
+        "light": is_light,
+        "paintScreen": True,
+        "cursor": s["primary"],
+        "colors": {
+            "bg": bg,
+            "fg": s["foreground"],
+            "accent": s["primary"],
+            "border": border_hex,
+            "userFg": s["primary"],
+            "agentFg": s["success"],
+            "addFg": syn["inserted"],
+            "removeFg": syn["deleted"],
+            "lineNumFg": syn["comment"],
+            "toolFg": s["link"],
+            "taskFg": s["warning"],
+            "errorFg": s["error"],
+            "warningFg": s["warning"],
+            "linkFg": s["link"],
+            "mutedFg": syn["comment"],
+            "dimFg": syn["punctuation"],
+        },
+        "code": {
+            "keyword": syn["keyword"],
+            "string": syn["string"],
+            "comment": syn["comment"],
+            "number": syn["number"],
+            "type": syn["className"],
+            "func": syn["function"],
+            "atom": syn["constant"],
+            "variable": syn["variable"],
+            "builtin": syn["builtin"],
+            "operator": syn["operator"],
+            "meta": syn["attrName"],
+            "property": syn["property"],
+            "tag": syn["tag"],
+        },
+    }
+
+
 def cmd_status(_args: argparse.Namespace) -> int:
     print(f"{'Theme ID':<18} {'Mode':<6} {'Home Op':<8} {'Chat Op':<8} {'Motion':<7} {'CLI':<5} {'Card':<8} {'Body AAA':<9} {'Min AA'}")
     print("-" * 92)
@@ -295,7 +355,6 @@ def cmd_opacity(args: argparse.Namespace) -> int:
     h_spec, c_spec = presets[args.preset]
     targets = resolve_themes(args.theme)
 
-    # Prepare and validate all edits in memory before writing any file
     staged: list[tuple[str, str, list[str]]] = []
     for tid in targets:
         data, hdr = load_theme(tid)
@@ -324,7 +383,6 @@ def cmd_motion(args: argparse.Namespace) -> int:
     targets = resolve_themes(args.theme)
     turn_on = args.state == "on"
 
-    # Prepare and XML-validate all SVGs in memory before touching disk
     staged: list[tuple[Path, str]] = []
     for tid in targets:
         prefix = THEME_ASSET_PREFIX[tid]
@@ -345,64 +403,66 @@ def cmd_motion(args: argparse.Namespace) -> int:
 
 
 def cmd_export_cli(args: argparse.Namespace) -> int:
-    """Export native Antigravity CLI themes matching https://antigravity.google/docs/themes.md."""
-    targets = resolve_themes(args.theme)
+    """Export native Antigravity CLI themes and optionally configure adaptive dark/light settings."""
+    out_dir = Path(args.out_dir).expanduser().resolve() if args.out_dir else CLI_THEMES_DIR
+    targets = list(resolve_themes(args.theme))
+
+    dark_label = ""
+    light_label = ""
+    settings_path: Path | None = None
+    merged_settings_payload = ""
+
+    if args.apply_adaptive:
+        if args.dark not in THEME_ASSET_PREFIX:
+            raise SystemExit(f"Unknown --dark theme '{args.dark}'.")
+        if args.light not in THEME_ASSET_PREFIX:
+            raise SystemExit(f"Unknown --light theme '{args.light}'.")
+        dark_data, _ = load_theme(args.dark)
+        light_data, _ = load_theme(args.light)
+        if dark_data["mode"].lower() != "dark":
+            raise SystemExit(f"--dark theme '{args.dark}' must be a dark theme (got mode={dark_data['mode']}).")
+        if light_data["mode"].lower() != "light":
+            raise SystemExit(f"--light theme '{args.light}' must be a light theme (got mode={light_data['mode']}).")
+        dark_label = f"World Lucky - {dark_data['label']}"
+        light_label = f"World Lucky - {light_data['label']}"
+        for req_id in (args.dark, args.light):
+            if req_id not in targets:
+                targets.append(req_id)
+
+        settings_path = Path(args.settings_path).expanduser().resolve() if args.settings_path else CLI_SETTINGS_PATH
+        existing: dict = {}
+        if settings_path.is_file():
+            raw_settings = settings_path.read_text(encoding="utf-8").strip()
+            if raw_settings:
+                try:
+                    parsed = json.loads(strip_jsonc(raw_settings))
+                except Exception as exc:
+                    raise SystemExit(f"Refusing to overwrite malformed CLI settings at {settings_path}: {exc}")
+                if not isinstance(parsed, dict):
+                    raise SystemExit(f"Refusing to overwrite non-object CLI settings at {settings_path}.")
+                existing = parsed
+        existing["colorScheme"] = "adaptive"
+        existing["darkColorScheme"] = dark_label
+        existing["lightColorScheme"] = light_label
+        merged_settings_payload = json.dumps(existing, indent=2, ensure_ascii=False) + "\n"
+        json.loads(merged_settings_payload)
+
     staged: list[tuple[Path, str]] = []
     for tid in targets:
         data, _ = load_theme(tid)
-        s = data["seeds"]
-        syn = data["syntax"]
-        bg = s["background"]
-        is_light = data["mode"].lower() == "light"
-        border_hex = blend_rgba_over_rgb(s["cardBorder"], bg)
-        cli_obj = {
-            "name": f"World Lucky - {data['label']}",
-            "base": "light" if is_light else "dark",
-            "light": is_light,
-            "paintScreen": True,
-            "cursor": s["primary"],
-            "colors": {
-                "bg": bg,
-                "fg": s["foreground"],
-                "accent": s["primary"],
-                "border": border_hex,
-                "userFg": s["primary"],
-                "agentFg": s["success"],
-                "addFg": syn["inserted"],
-                "removeFg": syn["deleted"],
-                "lineNumFg": syn["comment"],
-                "toolFg": s["link"],
-                "taskFg": s["warning"],
-                "errorFg": s["error"],
-                "warningFg": s["warning"],
-                "linkFg": s["link"],
-                "mutedFg": syn["comment"],
-                "dimFg": syn["punctuation"],
-            },
-            "code": {
-                "keyword": syn["keyword"],
-                "string": syn["string"],
-                "comment": syn["comment"],
-                "number": syn["number"],
-                "type": syn["className"],
-                "func": syn["function"],
-                "atom": syn["constant"],
-                "variable": syn["variable"],
-                "builtin": syn["builtin"],
-                "operator": syn["operator"],
-                "meta": syn["attrName"],
-                "property": syn["property"],
-                "tag": syn["tag"],
-            },
-        }
+        cli_obj = build_cli_theme_dict(data)
         payload = json.dumps(cli_obj, indent=2, ensure_ascii=False) + "\n"
         json.loads(payload)
-        staged.append((CLI_THEMES_DIR / f"world-lucky-{tid}.json", payload))
+        staged.append((out_dir / f"world-lucky-{tid}.json", payload))
 
-    CLI_THEMES_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     for out_path, payload in staged:
         atomic_write_text(out_path, payload)
         print(f"[OK] Exported -> {out_path}")
+
+    if args.apply_adaptive and settings_path is not None:
+        atomic_write_text(settings_path, merged_settings_payload)
+        print(f"[OK] Adaptive CLI mode enabled in {settings_path} (dark='{dark_label}', light='{light_label}')")
     return 0
 
 
@@ -426,22 +486,44 @@ def parse_charms() -> list[dict]:
     return entries
 
 
+def format_pretty_charm(item: dict) -> str:
+    theme_data, _ = load_theme(item["theme_id"])
+    lines = [
+        f"┏━━ 今日寰宇好运签 · #{item['id']:02d} {item['country']}「{item['charm']}」",
+        f"┃ 文化徽记 : {item['native_name']} · {item['meaning']}",
+        f"┃ 民俗由来 : {item['origin']}（{item['origin_length']} 字）",
+        f"┃ 传统吉色 : {item['colors']}",
+        f"┃ 契合主题 : {theme_data['label']} ({item['theme_id']}, {theme_data['seeds']['primary']})",
+        f"┃ 时段建议 : {item['time_recommendation']}",
+        "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    ]
+    return "\n".join(lines)
+
+
 def cmd_draw(args: argparse.Namespace) -> int:
     entries = parse_charms()
     if not entries:
         raise SystemExit("No charm entries parsed from world-charms.md")
+
+    if args.list:
+        if args.pretty:
+            print(f"{'#':<4} {'国家/地区':<10} {'幸运象征':<12} {'推荐主题 ID':<18} {'核心寓意'}")
+            print("-" * 78)
+            for e in entries:
+                print(f"{e['id']:02d}   {e['country']:<10} {e['charm']:<12} {e['theme_id']:<18} {e['meaning']}")
+        else:
+            print(json.dumps(entries, ensure_ascii=False, indent=2))
+        return 0
 
     chosen = None
     if args.country is not None:
         q = args.country.strip().lower()
         if not q:
             raise SystemExit("Invalid --country value: query cannot be empty.")
-        # Direct match across country, charm, native_name first
         matches = [
             e for e in entries
             if q in e["country"].lower() or q in e["charm"].lower() or q in e["native_name"].lower()
         ]
-        # Alias & region expansion (e.g., 北欧, 地中海, 凯尔特, 中国结)
         if not matches:
             alias_terms = CHARM_SEARCH_ALIASES.get(q, ())
             if alias_terms:
@@ -449,7 +531,6 @@ def cmd_draw(args: argparse.Namespace) -> int:
                     e for e in entries
                     if any(t.lower() in e["country"].lower() or t.lower() in e["charm"].lower() for t in alias_terms)
                 ]
-        # Broader semantic match across origin & meaning
         if not matches:
             matches = [
                 e for e in entries
@@ -481,7 +562,128 @@ def cmd_draw(args: argparse.Namespace) -> int:
     out = dict(chosen)
     out["origin_length"] = len(chosen["origin"])
     out["time_recommendation"] = time_tip
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    if args.pretty:
+        print(format_pretty_charm(out))
+    else:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
+def build_palette_audit(theme_id: str) -> dict:
+    data, _ = load_theme(theme_id)
+    s = data["seeds"]
+    syn = data["syntax"]
+    bgs = (s["background"], s["card"], s["cardStrong"])
+    body_cr, min_cr = theme_min_cr(data)
+
+    ui_tokens = {}
+    for key in ("foreground", "primary", "codeForeground", "link", "success", "warning", "error"):
+        crs = [round(contrast_ratio(s[key], bg), 2) for bg in bgs]
+        ui_tokens[key] = {
+            "hex": s[key],
+            "on_background": crs[0],
+            "on_card": crs[1],
+            "on_cardStrong": crs[2],
+            "min_cr": min(crs),
+        }
+    btn_cr = round(contrast_ratio(s["primaryForeground"], s["primary"]), 2)
+
+    syntax_tokens = {}
+    for key in sorted(syn.keys()):
+        crs = [round(contrast_ratio(syn[key], bg), 2) for bg in bgs]
+        syntax_tokens[key] = {
+            "hex": syn[key],
+            "on_background": crs[0],
+            "on_card": crs[1],
+            "on_cardStrong": crs[2],
+            "min_cr": min(crs),
+        }
+
+    return {
+        "id": theme_id,
+        "label": data["label"],
+        "mode": data["mode"],
+        "surfaces": {
+            "background": s["background"],
+            "sidebar": s["sidebar"],
+            "sidebarStrong": s["sidebarStrong"],
+            "card": s["card"],
+            "cardStrong": s["cardStrong"],
+            "cliBorderBlended": blend_rgba_over_rgb(s["cardBorder"], s["background"]),
+        },
+        "primaryButton": {
+            "fg": s["primaryForeground"],
+            "bg": s["primary"],
+            "contrast": btn_cr,
+        },
+        "summary": {
+            "body_min_aaa": round(body_cr, 2),
+            "overall_min_aa": round(min_cr, 2),
+        },
+        "ui_tokens": ui_tokens,
+        "syntax_tokens": syntax_tokens,
+    }
+
+
+def cmd_palette(args: argparse.Namespace) -> int:
+    ordered = [t for t in THEME_ORDER if t in THEME_ASSET_PREFIX]
+    targets = ordered if (not args.theme or args.theme == "all") else resolve_themes(args.theme)
+    audits = [build_palette_audit(tid) for tid in targets]
+
+    if args.format == "json":
+        print(json.dumps(audits, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.format == "markdown":
+        for a in audits:
+            sf = a["surfaces"]
+            pb = a["primaryButton"]
+            print(f"### {a['label']} (`{a['id']}`, `{a['mode']}`)")
+            print()
+            print(
+                f"- **Surfaces**: `background/sidebar` `{sf['background']}` · `card` `{sf['card']}` · "
+                f"`cardStrong` `{sf['cardStrong']}` · `sidebarStrong` `{sf['sidebarStrong']}` · "
+                f"CLI `border` `{sf['cliBorderBlended']}`"
+            )
+            print(
+                f"- **Primary CTA**: `{pb['fg']}` on `{pb['bg']}` (**{pb['contrast']:.2f}:1**) · "
+                f"**Body AAA Floor**: **{a['summary']['body_min_aaa']:.2f}:1** · "
+                f"**Overall AA Floor**: **{a['summary']['overall_min_aa']:.2f}:1**"
+            )
+            print()
+            print("| Category | Token | Hex | vs `background` | vs `card` | vs `cardStrong` | Min CR |")
+            print("| :--- | :--- | :---: | :---: | :---: | :---: | :---: |")
+            for k, v in a["ui_tokens"].items():
+                print(
+                    f"| UI Seed | `{k}` | `{v['hex']}` | {v['on_background']:.2f}:1 | "
+                    f"{v['on_card']:.2f}:1 | {v['on_cardStrong']:.2f}:1 | **{v['min_cr']:.2f}:1** |"
+                )
+            for k, v in a["syntax_tokens"].items():
+                print(
+                    f"| Syntax | `{k}` | `{v['hex']}` | {v['on_background']:.2f}:1 | "
+                    f"{v['on_card']:.2f}:1 | {v['on_cardStrong']:.2f}:1 | **{v['min_cr']:.2f}:1** |"
+                )
+            print()
+        return 0
+
+    for a in audits:
+        sf = a["surfaces"]
+        print(
+            f"=== {a['label']} ({a['id']}, {a['mode']}) | bg={sf['background']} card={sf['card']} "
+            f"cardStrong={sf['cardStrong']} | Body AAA={a['summary']['body_min_aaa']:.2f}:1 "
+            f"Min AA={a['summary']['overall_min_aa']:.2f}:1 ==="
+        )
+        print(f"  {'Token':<18} {'Hex':<9} {'vs bg':<9} {'vs card':<9} {'vs strong':<10} {'Min CR'}")
+        for k, v in a["ui_tokens"].items():
+            print(
+                f"  ui.{k:<15} {v['hex']:<9} {v['on_background']:>5.2f}:1   "
+                f"{v['on_card']:>5.2f}:1   {v['on_cardStrong']:>5.2f}:1    {v['min_cr']:>5.2f}:1"
+            )
+        for k, v in a["syntax_tokens"].items():
+            print(
+                f"  syn.{k:<14} {v['hex']:<9} {v['on_background']:>5.2f}:1   "
+                f"{v['on_card']:>5.2f}:1   {v['on_cardStrong']:>5.2f}:1    {v['min_cr']:>5.2f}:1"
+            )
     return 0
 
 
@@ -558,6 +760,7 @@ def cmd_validate(_args: argparse.Namespace) -> int:
     theme_files = sorted(THEMES_DIR.glob("*.json"))
     seen_ids: set[str] = set()
     seen_mode_labels: set[tuple[str, str]] = set()
+    parsed_themes: dict[str, dict] = {}
 
     for tf in theme_files:
         tid = tf.stem
@@ -569,6 +772,7 @@ def cmd_validate(_args: argparse.Namespace) -> int:
         except Exception as exc:
             errors.append(f"{tf.name}: JSONC parse error ({exc})")
             continue
+        parsed_themes[tid] = data
 
         declared_id = data.get("id", tid)
         if declared_id in seen_ids:
@@ -651,7 +855,25 @@ def cmd_validate(_args: argparse.Namespace) -> int:
 
     validate_svg_file(ASSETS_DIR / "logo.svg", errors, require_wallpaper_hooks=False)
 
-    # Skill folder/frontmatter parity check
+    if DOCS_DIR.is_dir():
+        for doc_svg in sorted(DOCS_DIR.glob("*.svg")):
+            validate_svg_file(doc_svg, errors, require_wallpaper_hooks=False)
+
+    if BUNDLED_CLI_DIR.is_dir():
+        for tid, tdata in sorted(parsed_themes.items()):
+            bundled_file = BUNDLED_CLI_DIR / f"world-lucky-{tid}.json"
+            if not bundled_file.is_file():
+                errors.append(f"docs/cli-themes missing world-lucky-{tid}.json")
+                continue
+            try:
+                actual_cli = json.loads(bundled_file.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"{bundled_file.name}: invalid JSON ({exc})")
+                continue
+            expected_cli = build_cli_theme_dict(tdata)
+            if actual_cli != expected_cli:
+                errors.append(f"docs/cli-themes/{bundled_file.name} out of sync with themes/{tid}.json")
+
     skills_dir = PLUGIN_ROOT / "skills"
     if skills_dir.is_dir():
         for sk_dir in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
@@ -687,6 +909,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("status")
+
     p_op = sub.add_parser("opacity")
     p_op.add_argument("preset", choices=["rich", "standard", "subtle", "chat-off", "all-off"])
     p_op.add_argument("--theme", default="all")
@@ -697,12 +920,23 @@ def main() -> int:
 
     p_ex = sub.add_parser("export-cli")
     p_ex.add_argument("--theme", default="all")
+    p_ex.add_argument("--out-dir", default=None, help="Custom output directory for CLI theme JSON files")
+    p_ex.add_argument("--apply-adaptive", action="store_true", help="Non-destructively set adaptive dark/light themes in CLI settings.json")
+    p_ex.add_argument("--dark", default="gilded-midnight", help="Dark theme ID for --apply-adaptive")
+    p_ex.add_argument("--light", default="auspicious-ivory", help="Light theme ID for --apply-adaptive")
+    p_ex.add_argument("--settings-path", default=None, help="Override CLI settings.json path")
 
     p_dr = sub.add_parser("draw")
     dr_group = p_dr.add_mutually_exclusive_group()
     dr_group.add_argument("--date", default=None)
     dr_group.add_argument("--random", action="store_true")
     dr_group.add_argument("--country", default=None)
+    dr_group.add_argument("--list", action="store_true", help="List all 28 cultural lucky charms")
+    p_dr.add_argument("--pretty", action="store_true", help="Format output as a terminal card or aligned table")
+
+    p_pal = sub.add_parser("palette")
+    p_pal.add_argument("--theme", default="all")
+    p_pal.add_argument("--format", choices=["table", "markdown", "json"], default="table")
 
     sub.add_parser("validate")
 
@@ -713,6 +947,7 @@ def main() -> int:
         "motion": cmd_motion,
         "export-cli": cmd_export_cli,
         "draw": cmd_draw,
+        "palette": cmd_palette,
         "validate": cmd_validate,
     }[args.cmd](args)
 

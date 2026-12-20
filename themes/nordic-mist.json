@@ -1,0 +1,60 @@
+{
+  // World Lucky Charms v2.1.0 — 极光晴雪 · 北欧晨曦 (Nordic Mist, Light)
+  "id": "nordic-mist",
+  "label": "极光晴雪 · 北欧晨曦",
+  "mode": "light",
+  "seeds": {
+    "background": "#F2F6FA",
+    "foreground": "#18212C",
+    "primary": "#1D5B8C",
+    "primaryForeground": "#F7FAFD",
+    "codeForeground": "#1A517D",
+
+    "sidebar": "#F2F6FA",
+    "card": "#FFFFFF",
+    "homeGlow": "#4BA3E316",
+    "border": "#1D5B8C0D",
+    "cardBorder": "#1D5B8C30",
+    "link": "#18598A",
+    "success": "#1C6B54",
+    "warning": "#7F5B0B",
+    "error": "#B5352B",
+
+    "sidebarStrong": "#E6EEF6",
+    "cardStrong": "#E5EDF5",
+    "borderStrong": "#1D5B8C24",
+    "cardBorderStrong": "#1D5B8C54"
+  },
+  "syntax": {
+    "comment": "#566678",
+    "punctuation": "#465566",
+    "property": "#18598A",
+    "deleted": "#B5352B",
+    "inserted": "#1C6B54",
+    "tag": "#B5352B",
+    "constant": "#8A530E",
+    "number": "#8A530E",
+    "string": "#1C6B54",
+    "attrName": "#7F5B0B",
+    "builtin": "#18598A",
+    "operator": "#5A4B78",
+    "variable": "#18212C",
+    "attrValue": "#1C6B54",
+    "keyword": "#9E2E26",
+    "function": "#16507D",
+    "className": "#6E4F0A",
+    "regex": "#7E3A63"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/nordic-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/nordic-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  // World Lucky Charms v2.1.0 — 宣纸朱金 · 东方吉运 (Auspicious Ivory)
+  "id": "auspicious-ivory",
+  "label": "宣纸朱金 · 东方吉运",
+  "mode": "light",
+  "seeds": {
+    "background": "#F6F1E7",
+    "foreground": "#1F1D1A",
+    "primary": "#B83227",
+    "primaryForeground": "#FAF7F0",
+    "codeForeground": "#9E2A20",
+
+    "sidebar": "#F6F1E7",
+    "card": "#FBF8F1",
+    "homeGlow": "#D4A73816",
+    "border": "#C59B270A",
+    "cardBorder": "#C59B2740",
+    "link": "#1E6495",
+    "success": "#246749",
+    "warning": "#7E5C09",
+    "error": "#B83227",
+
+    "sidebarStrong": "#EFE8DA",
+    "cardStrong": "#EDE5D4",
+    "borderStrong": "#C59B2724",
+    "cardBorderStrong": "#B88B1E66"
+  },
+  "syntax": {
+    "comment": "#685D4C",
+    "punctuation": "#50473B",
+    "property": "#1E6495",
+    "deleted": "#B83227",
+    "inserted": "#246749",
+    "tag": "#B83227",
+    "constant": "#8F500D",
+    "number": "#8F500D",
+    "string": "#246749",
+    "attrName": "#7E5C09",
+    "builtin": "#1E6495",
+    "operator": "#754615",
+    "variable": "#1F1D1A",
+    "attrValue": "#246749",
+    "keyword": "#A62820",
+    "function": "#195682",
+    "className": "#765409",
+    "regex": "#86395C"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/ivory-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/ivory-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    }
+  }
+}

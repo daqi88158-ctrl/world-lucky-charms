@@ -1,0 +1,473 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1050" preserveAspectRatio="xMidYMid slice">
+
+  <style>
+    /* Cathedral-pace motion strictly within 12s–28s window */
+    @keyframes floatSerene {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4.5px); }
+    }
+    @keyframes floatCounter {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(4.5px); }
+    }
+    @keyframes breatheAura {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 0.94; }
+    }
+    @keyframes shimmerCelestial {
+      0%, 100% { opacity: 0.62; }
+      50% { opacity: 0.96; }
+    }
+    @keyframes driftStarA {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.28; }
+      50% { transform: translate(4px, -9px); opacity: 0.92; }
+    }
+    @keyframes driftStarB {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.22; }
+      50% { transform: translate(-4px, -7px); opacity: 0.84; }
+    }
+    .float-a { animation: floatSerene 16s ease-in-out infinite; }
+    .float-b { animation: floatCounter 20s ease-in-out infinite; animation-delay: -5s; }
+    .float-c { animation: floatSerene 24s ease-in-out infinite; animation-delay: -11s; }
+    .breathe { animation: breatheAura 14s ease-in-out infinite; }
+    .breathe-slow { animation: breatheAura 18s ease-in-out infinite; animation-delay: -6s; }
+    .shimmer { animation: shimmerCelestial 15s ease-in-out infinite; }
+    .star-a { animation: driftStarA 20s ease-in-out infinite; }
+    .star-b { animation: driftStarB 24s ease-in-out infinite; animation-delay: -9s; }
+    .star-c { animation: driftStarA 28s ease-in-out infinite; animation-delay: -14s; }
+
+    /* Responsive art-direction inside SVG viewport (fires natively in Chromium img mode) */
+    .mobile-crown { display: none; }
+    @media (max-width: 768px) {
+      .inner-tier { opacity: 0 !important; display: none; }
+      .outer-ornament { opacity: 0.55; }
+    }
+    @media (max-width: 480px) {
+      .desktop-wing { display: none !important; }
+      .mobile-crown { display: inline !important; }
+    }
+    /* LUCKY-ANIM-HOOK */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <defs>
+
+    <!-- Dual-axis 4-edge soft feather masks: 100% seamless merge into background -->
+    <linearGradient id="maskH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#000000"/>
+      <stop offset="10%" stop-color="#FFFFFF"/>
+      <stop offset="90%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="maskV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#000000"/>
+      <stop offset="8%" stop-color="#FFFFFF"/>
+      <stop offset="92%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <mask id="edgeFeatherH"><rect width="1500" height="1050" fill="url(#maskH)"/></mask>
+    <mask id="edgeFeatherV"><rect width="1500" height="1050" fill="url(#maskV)"/></mask>
+
+    <!-- Foil metallic gradients -->
+    <linearGradient id="foil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0DAA0"/>
+      <stop offset="48%" stop-color="#D9B86C"/>
+      <stop offset="100%" stop-color="#9B7E3A"/>
+    </linearGradient>
+    <linearGradient id="orbitV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F0DAA0" stop-opacity="0"/>
+      <stop offset="18%" stop-color="#F0DAA0" stop-opacity="0.78"/>
+      <stop offset="50%" stop-color="#D9B86C" stop-opacity="0.86"/>
+      <stop offset="82%" stop-color="#F0DAA0" stop-opacity="0.74"/>
+      <stop offset="100%" stop-color="#D9B86C" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="orbitH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D9B86C" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#F0DAA0" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#D9B86C" stop-opacity="0.22"/>
+      <stop offset="78%" stop-color="#F0DAA0" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#D9B86C" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="accentArc" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3FC18A" stop-opacity="0"/>
+      <stop offset="24%" stop-color="#3FC18A" stop-opacity="0.56"/>
+      <stop offset="76%" stop-color="#3FC18A" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#3FC18A" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="haloMain" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3FC18A" stop-opacity="0.48"/>
+      <stop offset="52%" stop-color="#3FC18A" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#3FC18A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haloLeft" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3FC18A" stop-opacity="0.44"/>
+      <stop offset="55%" stop-color="#3FC18A" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#3FC18A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haloRight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D9B86C" stop-opacity="0.44"/>
+      <stop offset="55%" stop-color="#D9B86C" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#D9B86C" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Tier-2/3 Minimalist Engraved Cloud Scroll -->
+    <g id="cloud-geo" fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 15 L18 15 C24 15, 27 7, 34 7 C40 7, 43 11.5, 39.5 15 C37.5 17, 33 16, 34 12.5 C35 9.8, 39.5 9.8, 42.5 12.5 C48 8, 59 8, 65 13.5 C69 17, 66 22, 58 22 L13 22" stroke-width="1.15"/>
+      <path d="M20 26 L56 26" stroke-width="0.6" stroke-dasharray="1.8 4" opacity="0.68"/>
+    </g>
+
+    <!-- Polaris 4-Point Star & Astrolabe Coordinate Crosshair -->
+    <path id="star4" d="M0 -7 L1.3 -1.3 L7 0 L1.3 1.3 L0 7 L-1.3 1.3 L-7 0 L-1.3 -1.3 Z" fill="#F0DAA0"/>
+    <g id="astro-cross" fill="none" stroke="url(#foil)" stroke-linecap="round">
+      <circle cx="0" cy="0" r="6" stroke-width="0.6" opacity="0.65"/>
+      <path d="M0 -10 L0 -4 M0 4 L0 10 M-10 0 L-4 0 M4 0 L10 0" stroke-width="0.65" opacity="0.72"/>
+      <circle cx="0" cy="0" r="1.6" fill="#F0DAA0" stroke="none"/>
+    </g>
+
+    <!-- 1. 中国盘长结纹章 (3-Tier Engraved Panchang Astrolabe: 2.1px / 1.05px / 0.55px) -->
+    <g id="crest-panchang">
+      <circle cx="60" cy="60" r="54" fill="url(#haloLeft)" class="breathe" opacity="0.42"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Tier-3: Micro astrolabe degree ring & 8 ticks -->
+        <circle cx="60" cy="60" r="49" stroke-width="0.55" stroke-dasharray="1.5 4.5" opacity="0.72"/>
+        <circle cx="60" cy="60" r="42" stroke-width="0.95" opacity="0.78"/>
+        <path d="M60 8 L60 16 M60 104 L60 112 M8 60 L16 60 M104 60 L112 60" stroke-width="0.85" opacity="0.75"/>
+        <path d="M24 24 L29 29 M96 24 L91 29 M24 96 L29 91 M96 96 L91 91" stroke-width="0.55" opacity="0.55"/>
+        <!-- Tier-1: Primary bold diamond contour -->
+        <path d="M60 27 L93 60 L60 93 L27 60 Z" stroke="#3FC18A" stroke-width="2.1" fill="#3FC18A" fill-opacity="0.09"/>
+        <!-- Tier-2: Secondary braided inner symmetry -->
+        <path d="M60 37 L83 60 L60 83 L37 60 Z" stroke-width="1.2"/>
+        <path d="M60 47.5 L72.5 60 L60 72.5 L47.5 60 Z" stroke="#3FC18A" stroke-width="1.0"/>
+        <path d="M45 45 L75 75 M75 45 L45 75" stroke-width="0.7" opacity="0.72"/>
+        <!-- Cardinal braided crown loops -->
+        <path d="M53 27 C53 19.5, 67 19.5, 67 27" stroke-width="1.15"/>
+        <path d="M53 93 C53 100.5, 67 100.5, 67 93" stroke-width="1.15"/>
+        <path d="M27 53 C19.5 53, 19.5 67, 27 67" stroke-width="1.15"/>
+        <path d="M93 53 C100.5 53, 100.5 67, 93 67" stroke-width="1.15"/>
+        <!-- Minimal engraved drop finial -->
+        <path d="M60 112 L60 124 M56 119 L60 124 L64 119" stroke-width="0.85" opacity="0.72"/>
+        <circle cx="60" cy="60" r="2.6" fill="#F0DAA0" stroke="none"/>
+      </g>
+    </g>
+
+    <!-- 2. 爱琴海同心蓝眼 Nazar 纹章 (Harmonized Pearl-Luminous Weight — balanced 1:1 with Panchang) -->
+    <g id="crest-nazar">
+      <circle cx="60" cy="60" r="54" fill="url(#haloRight)" class="breathe-slow" opacity="0.42"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round">
+        <!-- Tier-3: Micro astrolabe 12-tick compass ring -->
+        <circle cx="60" cy="60" r="49" stroke-width="0.55" stroke-dasharray="1.5 4.5" opacity="0.74"/>
+        <circle cx="60" cy="60" r="41" stroke-width="1.0" opacity="0.82"/>
+        <path d="M60 8 L60 16 M60 104 L60 112 M8 60 L16 60 M104 60 L112 60" stroke-width="0.85" opacity="0.76"/>
+        <path d="M24 24 L29 29 M96 24 L91 29 M24 96 L29 91 M96 96 L91 91" stroke-width="0.55" opacity="0.56"/>
+        <!-- Tier-1: Primary gilded bezel -->
+        <circle cx="60" cy="60" r="32" fill="#56B8D4" fill-opacity="0.28" stroke="url(#foil)" stroke-width="2.0"/>
+        <!-- Tier-2: Refined translucent pearl ring (no harsh solid-white spotlight!) -->
+        <circle cx="60" cy="60" r="21.5" fill="#E6EFEA" fill-opacity="0.32" stroke="url(#foil)" stroke-width="1.0"/>
+        <circle cx="60" cy="60" r="14" fill="#56B8D4" fill-opacity="0.56" stroke="url(#foil)" stroke-width="0.65"/>
+        <circle cx="60" cy="60" r="7" fill="#0C1512" fill-opacity="0.84" stroke="none"/>
+        <!-- Polaris starlight catchlight -->
+        <path d="M60 54.5 L61.1 58.9 L65.5 60 L61.1 61.1 L60 65.5 L58.9 61.1 L54.5 60 L58.9 58.9 Z" fill="#F0DAA0" stroke="none" opacity="0.92"/>
+      </g>
+    </g>
+
+    <!-- 3. 几何四叶草纹章 (Sacred Geometry Quatrefoil Clover — 3-Tier Engraved) -->
+    <g id="crest-clover">
+      <circle cx="60" cy="60" r="52" fill="url(#haloMain)" class="breathe" opacity="0.38"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Tier-3: Outer astrolabe hairlines -->
+        <circle cx="60" cy="60" r="47" stroke-width="0.55" stroke-dasharray="1.6 5" opacity="0.68"/>
+        <circle cx="60" cy="60" r="39" stroke-width="0.85" opacity="0.58"/>
+        <!-- Tier-1: Primary bold 4-fold quatrefoil contour -->
+        <path d="M60 60 C48 46, 44 30, 54 22 C58 19, 62 19, 66 22 C76 30, 72 46, 60 60 Z"
+              fill="#3FC18A" fill-opacity="0.09" stroke-width="1.95"/>
+        <path d="M60 60 C72 74, 76 90, 66 98 C62 101, 58 101, 54 98 C44 90, 48 74, 60 60 Z"
+              fill="#3FC18A" fill-opacity="0.09" stroke-width="1.95"/>
+        <path d="M60 60 C46 72, 30 76, 22 66 C19 62, 19 58, 22 54 C30 44, 46 48, 60 60 Z"
+              fill="#3FC18A" fill-opacity="0.09" stroke-width="1.95"/>
+        <path d="M60 60 C74 48, 90 44, 98 54 C101 58, 101 62, 98 66 C90 76, 74 72, 60 60 Z"
+              fill="#3FC18A" fill-opacity="0.09" stroke-width="1.95"/>
+        <!-- Tier-2: Inner emerald symmetry axes & diamond core -->
+        <path d="M60 28 L60 92 M28 60 L92 60" stroke="#3FC18A" stroke-width="0.95" opacity="0.82"/>
+        <path d="M60 50 L70 60 L60 70 L50 60 Z" stroke-width="1.15"/>
+        <circle cx="60" cy="60" r="2.6" fill="#F0DAA0" stroke="none"/>
+      </g>
+    </g>
+
+    <!-- 4. 黄金分割莲花纹章 (Golden-Ratio Architectural Lotus — 3-Tier Engraved) -->
+    <g id="crest-lotus">
+      <circle cx="68" cy="64" r="54" fill="url(#haloMain)" class="breathe-slow" opacity="0.40"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Tier-3: Upper celestial halo arc & micro ticks -->
+        <path d="M20 68 A48 48 0 0 1 116 68" stroke-width="0.55" stroke-dasharray="1.6 4.8" opacity="0.7"/>
+        <path d="M27 68 A41 41 0 0 1 109 68" stroke-width="0.8" opacity="0.52"/>
+        <g fill="#F0DAA0" stroke="none" class="breathe">
+          <circle cx="68" cy="13" r="2.1"/>
+          <circle cx="56" cy="18.5" r="1.25" opacity="0.78"/>
+          <circle cx="80" cy="18.5" r="1.25" opacity="0.78"/>
+        </g>
+        <!-- Tier-1: Primary central golden-ratio spire -->
+        <path d="M68 23 C81 42, 81 68, 68 89 C55 68, 55 42, 68 23 Z"
+              fill="#D9B86C" fill-opacity="0.09" stroke-width="2.1"/>
+        <!-- Tier-2: Layered flanking geometric arches -->
+        <path d="M68 35 L68 83" stroke-width="0.7" opacity="0.65"/>
+        <path d="M66 89 C46 79, 38 58, 44 35 C56 44, 63 62, 66 89 Z"
+              fill="#3FC18A" fill-opacity="0.09" stroke-width="1.35"/>
+        <path d="M70 89 C90 79, 98 58, 92 35 C80 44, 73 62, 70 89 Z"
+              fill="#3FC18A" fill-opacity="0.09" stroke-width="1.35"/>
+        <path d="M61 91 C36 91, 20 76, 17 54 C34 55, 51 68, 61 91 Z"
+              fill="#D9B86C" fill-opacity="0.09" stroke-width="1.15"/>
+        <path d="M75 91 C100 91, 116 76, 119 54 C102 55, 85 68, 75 91 Z"
+              fill="#D9B86C" fill-opacity="0.09" stroke-width="1.15"/>
+        <!-- Sacred horizon pedestal -->
+        <path d="M22 97 L114 97" stroke-width="1.15" opacity="0.82"/>
+        <path d="M36 103.5 L100 103.5" stroke-width="0.6" stroke-dasharray="1.8 4" opacity="0.62"/>
+        <path d="M62 97 L68 106 L74 97" stroke-width="0.95" opacity="0.78"/>
+      </g>
+    </g>
+
+    <!-- 5. 埃及安卡与太阳圣甲虫纹章 (Cartier/Louvre-grade Solar Astrolabe Ankh — ZERO bug/airplane look!) -->
+    <g id="crest-ankh-scarab">
+      <circle cx="68" cy="64" r="52" fill="url(#haloRight)" class="breathe" opacity="0.38"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Tier-3: Outer solar astrolabe ring framing the entire emblem -->
+        <circle cx="68" cy="64" r="48" stroke-width="0.55" stroke-dasharray="1.6 4.6" opacity="0.72"/>
+        <circle cx="68" cy="64" r="41" stroke-width="0.85" opacity="0.62"/>
+        <!-- Solar Crown Disc + Zenith Ray -->
+        <circle cx="68" cy="24" r="6.5" fill="#D9B86C" fill-opacity="0.24" stroke-width="1.35"/>
+        <path d="M68 12 L68 15 M56 24 L59 24 M77 24 L80 24" stroke-width="0.7" opacity="0.72"/>
+        <!-- Tier-2: Symmetrical Art-Deco Curved Sun-Barque Wing Arcs (contained cleanly inside ring!) -->
+        <path d="M56 54 C42 46, 26 48, 22 58 C32 64, 44 65, 56 62" fill="#D9B86C" fill-opacity="0.09" stroke-width="1.2"/>
+        <path d="M54 57 C42 54, 32 55, 26 59" stroke-width="0.65" opacity="0.75"/>
+        <path d="M80 54 C94 46, 110 48, 114 58 C104 64, 92 65, 80 62" fill="#D9B86C" fill-opacity="0.09" stroke-width="1.2"/>
+        <path d="M82 57 C94 54, 104 55, 110 59" stroke-width="0.65" opacity="0.75"/>
+        <!-- Tier-1: Bold Architectural Ankh at dead center -->
+        <path d="M68 58 C57 47, 57 34, 68 34 C79 34, 79 47, 68 58 Z" fill="#D9B86C" fill-opacity="0.09" stroke-width="2.1"/>
+        <line x1="51" y1="60" x2="85" y2="60" stroke-width="2.1"/>
+        <line x1="68" y1="58" x2="68" y2="96" stroke-width="2.1"/>
+        <!-- Subtle geometric scarab diamond heart inside Ankh -->
+        <path d="M68 41 L72.5 46 L68 51 L63.5 46 Z" fill="#F0DAA0" fill-opacity="0.75" stroke="none"/>
+        <circle cx="68" cy="102" r="1.8" fill="#F0DAA0" stroke="none"/>
+      </g>
+    </g>
+
+    <!-- 6. 几何马蹄铁纹章 (3-Tier Architectural Horseshoe Astrolabe Crest) -->
+    <g id="crest-horseshoe">
+      <circle cx="60" cy="60" r="46" fill="url(#haloMain)" class="breathe-slow" opacity="0.34"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Tier-3: Micro astrolabe circle -->
+        <circle cx="60" cy="60" r="45" stroke-width="0.55" stroke-dasharray="1.6 5" opacity="0.66"/>
+        <!-- Tier-1: Primary bold U-arch contour -->
+        <path d="M33 28 L42.5 28 L42.5 64 C42.5 77.5, 50 85.5, 60 85.5 C70 85.5, 77.5 77.5, 77.5 64 L77.5 28 L87 28
+                 L87 64 C87 83.5, 75.5 95, 60 95 C44.5 95, 33 83.5, 33 64 Z"
+              fill="#D9B86C" fill-opacity="0.09" stroke-width="1.95"/>
+        <!-- Tier-2: Inner groove & diamond studs -->
+        <path d="M37.8 36 L37.8 64 C37.8 80.5, 47.5 90.2, 60 90.2 C72.5 90.2, 82.2 80.5, 82.2 64 L82.2 36"
+              stroke-width="0.75" stroke-dasharray="1.8 4.8" opacity="0.78"/>
+        <g fill="#F0DAA0" stroke="none">
+          <circle cx="37.8" cy="48" r="1.4"/><circle cx="38.8" cy="64" r="1.4"/><circle cx="43.5" cy="78.5" r="1.4"/>
+          <circle cx="82.2" cy="48" r="1.4"/><circle cx="81.2" cy="64" r="1.4"/><circle cx="76.5" cy="78.5" r="1.4"/>
+        </g>
+        <!-- Centered Polaris lucky star inside U -->
+        <path d="M60 44 L62 52 L70 54 L62 56 L60 64 L58 56 L50 54 L58 52 Z" fill="#F0DAA0" stroke="none" opacity="0.88"/>
+        <path d="M82 20 L86 24 L82 28 L78 24 Z" fill="#3FC18A" fill-opacity="0.75" stroke="url(#foil)" stroke-width="0.85"/>
+      </g>
+    </g>
+
+    <!-- 7. 达拉几何纹章 (3-Tier Nordic Kurbits Stepped-Diamond Heraldry) -->
+    <g id="crest-dala-geo">
+      <circle cx="60" cy="60" r="48" fill="url(#haloLeft)" class="breathe" opacity="0.34"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Tier-3: Outer diamond hairline & corner nodes -->
+        <circle cx="60" cy="60" r="47" stroke-width="0.55" stroke-dasharray="1.6 5" opacity="0.64"/>
+        <path d="M60 15 L105 60 L60 105 L15 60 Z" stroke-width="0.95" opacity="0.8"/>
+        <!-- Tier-1: Primary bold folk-geometry diamond -->
+        <path d="M60 25 L95 60 L60 95 L25 60 Z" fill="#3FC18A" fill-opacity="0.09" stroke-width="2.0"/>
+        <!-- Tier-2: Inner Kurbits symmetry arcs -->
+        <path d="M60 37 L83 60 L60 83 L37 60 Z" stroke="#3FC18A" stroke-width="1.05" opacity="0.86"/>
+        <path d="M46 46 C52 38, 68 38, 74 46 M46 74 C52 82, 68 82, 74 74" stroke-width="1.15"/>
+        <path d="M46 46 C38 52, 38 68, 46 74 M74 46 C82 52, 82 68, 74 74" stroke="#3FC18A" stroke-width="1.05" opacity="0.84"/>
+        <path d="M52 60 L60 50 L68 60 L60 70 Z" fill="#D9B86C" fill-opacity="0.20" stroke-width="1.15"/>
+        <circle cx="60" cy="60" r="2.2" fill="#F0DAA0" stroke="none"/>
+        <g fill="#F0DAA0" stroke="none">
+          <circle cx="60" cy="11" r="1.6"/><circle cx="60" cy="109" r="1.6"/>
+          <circle cx="11" cy="60" r="1.6"/><circle cx="109" cy="60" r="1.6"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- 8. 天文星盘罗盘纹章 (Armillary Sphere Balance Crest) -->
+    <g id="crest-astrolabe">
+      <circle cx="60" cy="60" r="44" fill="url(#haloMain)" class="breathe-slow" opacity="0.28"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round">
+        <circle cx="60" cy="60" r="39" stroke-width="1.65" opacity="0.86"/>
+        <circle cx="60" cy="60" r="32" stroke-width="0.65" stroke-dasharray="1.6 4.6" opacity="0.72"/>
+        <ellipse cx="60" cy="60" rx="39" ry="14.5" transform="rotate(-28 60 60)" stroke-width="0.95" opacity="0.76"/>
+        <ellipse cx="60" cy="60" rx="39" ry="14.5" transform="rotate(28 60 60)" stroke-width="0.95" opacity="0.76"/>
+        <path d="M60 15 L60 105 M15 60 L105 60" stroke-width="0.6" opacity="0.56"/>
+        <path d="M60 44 L62 58 L76 60 L62 62 L60 76 L58 62 L44 60 L58 58 Z" fill="#F0DAA0" stroke="none" opacity="0.9"/>
+        <circle cx="60" cy="60" r="2.5" fill="#E6EFEA" stroke="none"/>
+      </g>
+    </g>
+  </defs>
+
+  <g mask="url(#edgeFeatherH)">
+    <g mask="url(#edgeFeatherV)">
+
+      <!-- ==================== DESKTOP / TABLET CELESTIAL CHART ==================== -->
+      <g class="desktop-wing">
+        <!-- Localized atmospheric glows -->
+        <g opacity="0.13">
+          <circle cx="265" cy="215" r="225" fill="url(#haloLeft)" class="breathe"/>
+          <circle cx="1235" cy="215" r="225" fill="url(#haloRight)" class="breathe-slow"/>
+          <circle cx="260" cy="590" r="220" fill="url(#haloMain)" class="breathe-slow"/>
+          <circle cx="1240" cy="590" r="220" fill="url(#haloMain)" class="breathe"/>
+          <circle cx="245" cy="545" r="260" fill="url(#haloMain)" class="breathe" opacity="0.68"/>
+        </g>
+
+        <!-- Astronomical Star-Chart Open Arcs (NO stiff closed oval mirror-frame!) -->
+        <g fill="none" stroke-linecap="round" opacity="0.33" class="shimmer">
+          <!-- Grand open upper zenith meridian arc + watchmaker 12-o'clock Polaris crown (visible cleanly across 1440 / 768 / 390!) -->
+          <path d="M290 152 C500 82, 1000 82, 1210 152" stroke="url(#orbitH)" stroke-width="1.15"/>
+          <path d="M365 132 C545 94, 955 94, 1135 132" stroke="url(#orbitH)" stroke-width="0.6" stroke-dasharray="1.6 6.5" opacity="0.82"/>
+          <!-- Dedicated Celestial Zenith Compass Index (x in [615..885], y in [42..126], 100% clear of greeting pill on all 3 viewports!) -->
+          <g stroke="url(#foil)" opacity="0.88" transform="translate(0, 28)">
+            <path d="M625 96 A195 195 0 0 1 875 96" stroke-width="0.75" opacity="0.65"/>
+            <line x1="650" y1="62" x2="650" y2="71" stroke-width="0.65" opacity="0.65"/>
+            <line x1="700" y1="56" x2="700" y2="66" stroke-width="0.65" opacity="0.72"/>
+            <line x1="800" y1="56" x2="800" y2="66" stroke-width="0.65" opacity="0.72"/>
+            <line x1="850" y1="62" x2="850" y2="71" stroke-width="0.65" opacity="0.65"/>
+            <!-- Mini 12-o'clock Astrolabe Diamond Medallion -->
+            <circle cx="750" cy="68" r="19" stroke-width="0.6" stroke-dasharray="1.4 3.6" opacity="0.75"/>
+            <circle cx="750" cy="68" r="13.5" stroke-width="0.9" opacity="0.82"/>
+            <path d="M750 53 L765 68 L750 83 L735 68 Z" stroke-width="0.85" opacity="0.85"/>
+            <path d="M750 41 L750 50 M750 86 L750 96 M718 68 L731 68 M769 68 L782 68" stroke-width="0.7" opacity="0.75"/>
+            <!-- Delicate flanking micro cloud wisps for 390px & 768px balance -->
+            <g transform="translate(632, 76) scale(0.52)" opacity="0.72"><use href="#cloud-geo"/></g>
+            <g transform="translate(868, 76) scale(-0.52, 0.52)" opacity="0.72"><use href="#cloud-geo"/></g>
+          </g>
+
+          <!-- Left open celestial sweeping constellation arcs (wider breathing space around composer) -->
+          <path d="M370 105 C205 168, 165 345, 205 510 C228 608, 200 688, 305 776"
+                stroke="url(#orbitV)" stroke-width="1.2"/>
+          <path d="M398 118 C258 192, 222 365, 255 520 C276 620, 260 698, 355 772"
+                stroke="url(#orbitV)" stroke-width="0.6" stroke-dasharray="1.8 7.5" opacity="0.76"/>
+          <path d="M332 135 C225 225, 240 380, 185 525 C165 578, 195 665, 285 745"
+                stroke="url(#accentArc)" stroke-width="0.85" opacity="0.64"/>
+
+          <!-- Right open celestial sweeping constellation arcs (exact mirror) -->
+          <path d="M1130 105 C1295 168, 1335 345, 1295 510 C1272 608, 1300 688, 1195 776"
+                stroke="url(#orbitV)" stroke-width="1.2"/>
+          <path d="M1102 118 C1242 192, 1278 365, 1245 520 C1224 620, 1240 698, 1145 772"
+                stroke="url(#orbitV)" stroke-width="0.6" stroke-dasharray="1.8 7.5" opacity="0.76"/>
+          <path d="M1168 135 C1275 225, 1260 380, 1315 525 C1335 578, 1305 665, 1215 745"
+                stroke="url(#accentArc)" stroke-width="0.85" opacity="0.64"/>
+
+          <!-- Minimalist geometric cloud scrolls at curve inflections -->
+          <g transform="translate(342, 102) scale(0.80)" opacity="0.78"><use href="#cloud-geo"/></g>
+          <g transform="translate(1158, 102) scale(-0.80, 0.80)" opacity="0.78"><use href="#cloud-geo"/></g>
+          <g transform="translate(178, 488) scale(0.74)" opacity="0.72" class="outer-ornament"><use href="#cloud-geo"/></g>
+          <g transform="translate(1322, 488) scale(-0.74, 0.74)" opacity="0.72" class="outer-ornament"><use href="#cloud-geo"/></g>
+          <g transform="translate(308, 706) scale(0.84)" opacity="0.90"><use href="#cloud-geo"/></g>
+          <g transform="translate(1192, 706) scale(-0.84, 0.84)" opacity="0.90"><use href="#cloud-geo"/></g>
+
+          <!-- Astrolabe coordinate crosshairs -->
+          <g transform="translate(382, 114)"><use href="#astro-cross"/></g>
+          <g transform="translate(1118, 114)"><use href="#astro-cross"/></g>
+          <g transform="translate(205, 508)"><use href="#astro-cross"/></g>
+          <g transform="translate(1295, 508)"><use href="#astro-cross"/></g>
+        </g>
+
+        <!-- Upper & Mid Celestial Gilded Crests (pushed cleanly outward for wider center breathing room!) -->
+        <g opacity="0.58">
+          <!-- 1. 中国盘长结纹章 (top-left) -->
+          <g transform="translate(192, 122) scale(0.92)">
+            <g class="float-a"><use href="#crest-panchang"/></g>
+          </g>
+
+          <!-- 8. 天文星盘罗盘纹章 (upper-left inner — auto-hidden <=768px for clean narrow pane!) -->
+          <g transform="translate(322, 224) scale(0.72)" class="inner-tier">
+            <g class="float-b"><use href="#crest-astrolabe"/></g>
+          </g>
+
+          <!-- 7. 达拉几何纹章 (mid-left outer) -->
+          <g transform="translate(184, 322) scale(0.90)">
+            <g class="float-c"><use href="#crest-dala-geo"/></g>
+          </g>
+
+          <!-- 2. 爱琴海同心蓝眼 Nazar 纹章 (top-right — weight balanced 1:1 with Panchang!) -->
+          <g transform="translate(1198, 122) scale(0.92)">
+            <g class="float-b"><use href="#crest-nazar"/></g>
+          </g>
+
+          <!-- 6. 几何马蹄铁纹章 (upper-right inner — auto-hidden <=768px!) -->
+          <g transform="translate(1092, 224) scale(0.74)" class="inner-tier">
+            <g class="float-a"><use href="#crest-horseshoe"/></g>
+          </g>
+
+          <!-- 5. 埃及安卡与太阳圣甲虫纹章 (mid-right outer) -->
+          <g transform="translate(1184, 318) scale(0.90)">
+            <g class="float-c"><use href="#crest-ankh-scarab"/></g>
+          </g>
+        </g>
+
+        <!-- Lower Composer-Flank Sacred Crests (positioned in sweet spot of Home fade mask for even luminosity) -->
+        <g opacity="0.86">
+          <!-- 3. 几何四叶草纹章 (lower-left composer flank) -->
+          <g transform="translate(196, 506) scale(0.96)">
+            <g class="float-b"><use href="#crest-clover"/></g>
+          </g>
+          <!-- 4. 黄金分割莲花纹章 (lower-right composer flank) -->
+          <g transform="translate(1176, 502) scale(0.96)">
+            <g class="float-a"><use href="#crest-lotus"/></g>
+          </g>
+        </g>
+
+        <!-- Sparse cathedral-pace drifting starlight -->
+        <g opacity="0.58">
+          <g transform="translate(475, 88) scale(0.70)" class="star-a"><use href="#star4"/></g>
+          <g transform="translate(1025, 88) scale(0.70)" class="star-b"><use href="#star4"/></g>
+          <g transform="translate(682, 86) scale(0.54)" class="star-b"><use href="#star4"/></g>
+          <g transform="translate(818, 86) scale(0.54)" class="star-a"><use href="#star4"/></g>
+          <g transform="translate(750, 96) scale(0.84)" class="breathe"><use href="#star4"/></g>
+          <g transform="translate(295, 344) scale(0.55)" class="star-c inner-tier"><use href="#star4"/></g>
+          <g transform="translate(1205, 344) scale(0.55)" class="star-a inner-tier"><use href="#star4"/></g>
+          <g transform="translate(342, 668) scale(0.65)" class="star-a"><use href="#star4"/></g>
+          <g transform="translate(1158, 668) scale(0.65)" class="star-b"><use href="#star4"/></g>
+          <circle cx="402" cy="182" r="1.6" fill="#F0DAA0" class="star-b inner-tier"/>
+          <circle cx="1098" cy="182" r="1.6" fill="#F0DAA0" class="star-a inner-tier"/>
+          <circle cx="326" cy="482" r="1.5" fill="#D9B86C" class="star-c"/>
+          <circle cx="1174" cy="482" r="1.5" fill="#D9B86C" class="star-b"/>
+        </g>
+      </g>
+
+      <!-- ==================== MOBILE <=480px DEDICATED ZENITH CROWN ==================== -->
+      <!-- Centered strictly in x in [560..940], y in [42..220] so 390x844 portrait shows an editorial masterpiece! -->
+      <g class="mobile-crown">
+        <circle cx="750" cy="145" r="150" fill="url(#haloMain)" class="breathe" opacity="0.22"/>
+        <g fill="none" stroke="url(#foil)" stroke-linecap="round" opacity="0.52" class="shimmer">
+          <path d="M565 185 A210 210 0 0 1 935 185" stroke-width="1.1"/>
+          <path d="M595 190 A175 175 0 0 1 905 190" stroke-width="0.6" stroke-dasharray="1.6 5.5" opacity="0.8"/>
+          <line x1="750" y1="36" x2="750" y2="56" stroke-width="0.7" opacity="0.75"/>
+          <g transform="translate(612, 126) scale(0.62)" opacity="0.72"><use href="#cloud-geo"/></g>
+          <g transform="translate(888, 126) scale(-0.62, 0.62)" opacity="0.72"><use href="#cloud-geo"/></g>
+        </g>
+        <g transform="translate(696, 62) scale(0.90)" opacity="0.68">
+          <g class="float-a"><use href="#crest-astrolabe"/></g>
+        </g>
+        <g opacity="0.68">
+          <g transform="translate(636, 98) scale(0.62)" class="star-a"><use href="#star4"/></g>
+          <g transform="translate(864, 98) scale(0.62)" class="star-b"><use href="#star4"/></g>
+          <g transform="translate(750, 44) scale(0.70)" class="breathe"><use href="#star4"/></g>
+          <circle cx="668" cy="158" r="1.5" fill="#F0DAA0" class="star-c"/>
+          <circle cx="832" cy="158" r="1.5" fill="#F0DAA0" class="star-a"/>
+        </g>
+      </g>
+
+    </g>
+  </g>
+</svg>

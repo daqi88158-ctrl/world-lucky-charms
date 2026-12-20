@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "world-lucky-charms",
+  "displayName": "World Lucky Charms（寰宇纳福）",
+  "version": "2.1.0",
+  "description": "天文星图 × 极简几何烫金纹章的 5 套全天候国家主题（3 暗 + 2 明，无界同底、不透明卡片、自适应四角文化纹章与 WCAG AAA/AA 高可读配色），内置零依赖调优与 CLI 同步引擎、28 国每日好运文化签技能。",
+  "author": {
+    "name": "daqi88158-ctrl",
+    "url": "https://github.com/daqi88158-ctrl"
+  },
+  "homepage": "https://github.com/daqi88158-ctrl/world-lucky-charms",
+  "repository": "https://github.com/daqi88158-ctrl/world-lucky-charms",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "dark-theme",
+    "light-theme",
+    "svg-wallpaper",
+    "lucky-charms",
+    "wcag-aaa",
+    "cli-theme"
+  ],
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "抽取今日一国好运象征与开工短签",
+    "查看 5 套主题体检面板并按当前场景推荐预设",
+    "将当前主题配色同步导出到 Antigravity CLI 终端"
+  ]
+}

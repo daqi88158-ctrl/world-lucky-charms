@@ -1,0 +1,60 @@
+{
+  // World Lucky Charms v2.1.0 — 翡翠四叶 · 凯尔特林语 (Emerald Clover)
+  "id": "emerald-clover",
+  "label": "翡翠四叶 · 凯尔特林语",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0F1A17",
+    "foreground": "#E6EFEA",
+    "primary": "#3FC18A",
+    "primaryForeground": "#0F1A17",
+    "codeForeground": "#D9B86C",
+
+    "sidebar": "#0F1A17",
+    "card": "#162621",
+    "homeGlow": "#3FC18A22",
+    "border": "#D9B86C0D",
+    "cardBorder": "#D9B86C36",
+    "link": "#56B8D4",
+    "success": "#3FC18A",
+    "warning": "#D9B86C",
+    "error": "#EC7364",
+
+    "sidebarStrong": "#0C1512",
+    "cardStrong": "#1C302A",
+    "borderStrong": "#D9B86C29",
+    "cardBorderStrong": "#3FC18A59"
+  },
+  "syntax": {
+    "comment": "#8DA69B",
+    "punctuation": "#A8BEB4",
+    "property": "#5CC4DF",
+    "deleted": "#EC7364",
+    "inserted": "#3FC18A",
+    "tag": "#EC7364",
+    "constant": "#D9B86C",
+    "number": "#E8A96B",
+    "string": "#52D19A",
+    "attrName": "#D9B86C",
+    "builtin": "#5CC4DF",
+    "operator": "#C8B682",
+    "variable": "#E6EFEA",
+    "attrValue": "#52D19A",
+    "keyword": "#EE7A6A",
+    "function": "#56B8D4",
+    "className": "#E8CA82",
+    "regex": "#D694C9"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/emerald-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/emerald-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    }
+  }
+}

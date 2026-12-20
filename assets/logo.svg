@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#1C263D"/>
+      <stop offset="55%" stop-color="#121826"/>
+      <stop offset="100%" stop-color="#0B101B"/>
+    </linearGradient>
+    <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCE9AF"/>
+      <stop offset="46%" stop-color="#E5B94C"/>
+      <stop offset="100%" stop-color="#A87E20"/>
+    </linearGradient>
+    <linearGradient id="goldEdge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8E2A0" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#B08624" stop-opacity="0.65"/>
+    </linearGradient>
+    <radialGradient id="jewelHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E5B94C" stop-opacity="0.38"/>
+      <stop offset="52%" stop-color="#3FC18A" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#121723" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Standalone watchmaking-grade 1:1 medallion with ~10% quiet margin -->
+  <rect x="12" y="12" width="104" height="104" rx="25" fill="url(#bgGrad)" stroke="url(#goldEdge)" stroke-width="2.2"/>
+  <rect x="16" y="16" width="96" height="96" rx="21" fill="none" stroke="url(#goldFoil)" stroke-width="0.6" opacity="0.45"/>
+  <circle cx="64" cy="64" r="44" fill="url(#jewelHalo)"/>
+
+  <!-- Tier-3: Micro-engraved 12-hour astrolabe degree ring -->
+  <circle cx="64" cy="64" r="41.5" fill="none" stroke="url(#goldFoil)" stroke-width="0.65" stroke-dasharray="1.5 3.8" opacity="0.72"/>
+  <circle cx="64" cy="64" r="36" fill="none" stroke="url(#goldFoil)" stroke-width="1.05" opacity="0.82"/>
+  <g stroke="url(#goldFoil)" stroke-width="0.8" stroke-linecap="round" opacity="0.68">
+    <line x1="64" y1="20" x2="64" y2="25"/>
+    <line x1="64" y1="103" x2="64" y2="108"/>
+    <line x1="20" y1="64" x2="25" y2="64"/>
+    <line x1="103" y1="64" x2="108" y2="64"/>
+    <line x1="33" y1="33" x2="36.5" y2="36.5"/>
+    <line x1="95" y1="33" x2="91.5" y2="36.5"/>
+    <line x1="33" y1="95" x2="36.5" y2="91.5"/>
+    <line x1="95" y1="95" x2="91.5" y2="91.5"/>
+  </g>
+
+  <!-- Tier-2: Geometric Four-Leaf Clover Quatrefoil -->
+  <g fill="#3FC18A" fill-opacity="0.16" stroke="url(#goldFoil)" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M64 64 C53 53, 47 39, 55 31 C60 26, 68 26, 73 31 C81 39, 75 53, 64 64 Z"/>
+    <path d="M64 64 C75 75, 81 89, 73 97 C68 102, 60 102, 55 97 C47 89, 53 75, 64 64 Z"/>
+    <path d="M64 64 C53 75, 39 81, 31 73 C26 68, 26 60, 31 55 C39 47, 53 53, 64 64 Z"/>
+    <path d="M64 64 C75 53, 89 47, 97 55 C102 60, 102 68, 97 73 C89 81, 75 75, 64 64 Z"/>
+  </g>
+
+  <!-- Tier-1: Primary Bold Panchang Knot Diamond Lattice -->
+  <g fill="none" stroke="url(#goldFoil)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 33 L95 64 L64 95 L33 64 Z" stroke-width="2.2"/>
+    <path d="M64 43.5 L84.5 64 L64 84.5 L43.5 64 Z" stroke-width="1.25" opacity="0.92"/>
+    <path d="M53.5 43.5 L74.5 84.5 M74.5 43.5 L53.5 84.5" stroke-width="0.8" opacity="0.65"/>
+  </g>
+
+  <!-- Luminous 8-Point Polaris Starburst Core -->
+  <g fill="url(#goldFoil)">
+    <path d="M64 47.5 L66.9 61.1 L80.5 64 L66.9 66.9 L64 80.5 L61.1 66.9 L47.5 64 L61.1 61.1 Z"/>
+    <path d="M64 54.5 L65.5 62.5 L73.5 64 L65.5 65.5 L64 73.5 L62.5 65.5 L54.5 64 L62.5 62.5 Z" transform="rotate(45 64 64)" opacity="0.72"/>
+  </g>
+  <circle cx="64" cy="64" r="3.1" fill="#FFFDF7"/>
+
+  <!-- Cardinal 4-Theme Jewel Dots -->
+  <circle cx="64" cy="23.5" r="2.2" fill="#EB6E5C"/>
+  <circle cx="104.5" cy="64" r="2.2" fill="#4BA3E3"/>
+  <circle cx="64" cy="104.5" r="2.2" fill="#3FC18A"/>
+  <circle cx="23.5" cy="64" r="2.2" fill="#E5B94C"/>
+</svg>

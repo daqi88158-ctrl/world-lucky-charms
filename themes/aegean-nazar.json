@@ -1,0 +1,60 @@
+{
+  // World Lucky Charms v2.1.0 — 爱琴蓝眼 · 地中海守护 (Aegean Nazar)
+  "id": "aegean-nazar",
+  "label": "爱琴蓝眼 · 地中海守护",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0E1726",
+    "foreground": "#E8EEF5",
+    "primary": "#4BA3E3",
+    "primaryForeground": "#0E1726",
+    "codeForeground": "#E3B341",
+
+    "sidebar": "#0E1726",
+    "card": "#162238",
+    "homeGlow": "#4BA3E324",
+    "border": "#E3B3410D",
+    "cardBorder": "#4BA3E338",
+    "link": "#5CB4F2",
+    "success": "#4CC99A",
+    "warning": "#E3B341",
+    "error": "#EE7463",
+
+    "sidebarStrong": "#0B121F",
+    "cardStrong": "#1C2B47",
+    "borderStrong": "#4BA3E329",
+    "cardBorderStrong": "#E3B3415C"
+  },
+  "syntax": {
+    "comment": "#90A0B8",
+    "punctuation": "#AEBBD0",
+    "property": "#66B9F5",
+    "deleted": "#EE7463",
+    "inserted": "#4CC99A",
+    "tag": "#EE7463",
+    "constant": "#E3B341",
+    "number": "#F0A86C",
+    "string": "#4CC99A",
+    "attrName": "#E3B341",
+    "builtin": "#66B9F5",
+    "operator": "#D6B76E",
+    "variable": "#E8EEF5",
+    "attrValue": "#4CC99A",
+    "keyword": "#F07B6B",
+    "function": "#5CB4F2",
+    "className": "#EFC969",
+    "regex": "#DB94CF"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/aegean-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/aegean-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  // World Lucky Charms v2.1.0 — 星夜鎏金 · 寰宇纳福 (Gilded Midnight)
+  "id": "gilded-midnight",
+  "label": "星夜鎏金 · 寰宇纳福",
+  "mode": "dark",
+  "seeds": {
+    "background": "#121723",
+    "foreground": "#EAE6DC",
+    "primary": "#E5B94C",
+    "primaryForeground": "#121723",
+    "codeForeground": "#E5B94C",
+
+    "sidebar": "#121723",
+    "card": "#1A2233",
+    "homeGlow": "#E5B94C24",
+    "border": "#E5B94C0D",
+    "cardBorder": "#E5B94C38",
+    "link": "#4DA3E0",
+    "success": "#4CC990",
+    "warning": "#E5B94C",
+    "error": "#EB6E5C",
+
+    "sidebarStrong": "#0F141F",
+    "cardStrong": "#202A40",
+    "borderStrong": "#E5B94C29",
+    "cardBorderStrong": "#E5B94C5E"
+  },
+  "syntax": {
+    "comment": "#909AB0",
+    "punctuation": "#B0B8C9",
+    "property": "#5BB0EB",
+    "deleted": "#EB6E5C",
+    "inserted": "#4CC990",
+    "tag": "#EB6E5C",
+    "constant": "#E5B94C",
+    "number": "#F0A868",
+    "string": "#4CC990",
+    "attrName": "#E5B94C",
+    "builtin": "#5BB0EB",
+    "operator": "#DAB670",
+    "variable": "#EAE6DC",
+    "attrValue": "#4CC990",
+    "keyword": "#EE7362",
+    "function": "#4DA3E0",
+    "className": "#F0CA6C",
+    "regex": "#DE90CA"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/midnight-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/midnight-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    }
+  }
+}

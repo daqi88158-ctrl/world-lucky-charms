@@ -1,76 +1,57 @@
 ---
 name: lucky-theme-tuner
 description: >-
-  快速调优 World Lucky Charms（寰宇纳福）v2.2.0 主题插件：查看 5 套主题体检面板、一句话调壁纸透明度（浓/标准/极淡/Chat纯色免打扰/全部关闭）、单独开关 SVG 动效、输出 WCAG 对比度审计表、按工作场景推荐预设，以及将任意桌面端主题导出到 Antigravity CLI 终端并可选一键启用日夜自适应模式。
+  专属调优已安装的 World Lucky Charms（寰宇纳福）5 套主题插件：通过 lucky_ctl.py 查看主题体检、切换壁纸透明度预设（浓/标准/极淡/Chat纯色/全关）、开关 SVG 动效、导出 WCAG 对比度审计矩阵及同步配色到 Antigravity CLI 终端。不适用：从零新建或开发其他第三方 UI 主题插件（走内置 theme 技能）或抽取每日文化签（走 daily-lucky-charm）。
 ---
 
-# Lucky Theme Tuner（寰宇纳福主题调优器）
+# lucky-theme-tuner（寰宇纳福主题专项调优技能）
 
-所有操作均通过插件内置零依赖脚本 `<PLUGIN_ROOT>/scripts/lucky_ctl.py` 原子执行并自动校验。
+## 1. 核心职责与边界（Scope & Boundaries）
 
-## 脚本定位（跨平台与任意安装目录通用）
+- **单一职责**：通过 `<PLUGIN_ROOT>/scripts/lucky_ctl.py` 原子化管理与校验 **World Lucky Charms（寰宇纳福）** 托管的 5 套主题（3 暗 `gilded-midnight`/`emerald-clover`/`aegean-nazar` + 2 明 `auspicious-ivory`/`nordic-mist`）。
+- **与内置 `theme` 技能的清晰边界**：
+  - 凡针对「寰宇纳福 / World Lucky Charms」现役 5 套主题的透明度、动效、对比度体检与 `agy` CLI 终端主题同步 → **唯一走本技能**；
+  - 从零创建新主题插件、定制非寰宇纳福配色或查阅通用 Theme Schema → **走内置 `theme` 技能**。
 
-基于本 `SKILL.md` 文件所在目录向上两级定位 `<PLUGIN_ROOT>`（兼容 Marketplace 目录 ID、工作区安装与自定义文件夹名）：
-- **Windows PowerShell**：不要把裸 `~` 直接传给 `python`（PowerShell 不会为外部程序展开 `~`），使用完整路径或 `$env:USERPROFILE`；命令前缀 `<PY>` 用 `python`。
-- **macOS / Linux**：命令前缀 `<PY>` 优先用 `python3`（若不存在再回退 `python`）。
+## 2. 触发条件与输入输出（Triggers & I/O Contract）
 
-## 托管的 5 套主题（3 暗 + 2 明全天候矩阵）
+- **触发条件**：用户调用 `/lucky-theme-tuner`，或要求调节寰宇纳福主题壁纸浓淡/纯色免打扰、开关壁纸 SVG 动效、检查 5 套主题 WCAG 对比度、按工作场景推荐寰宇纳福预设、或把寰宇纳福主题导出到 `agy` CLI。
+- **拒触发条件**：开发全新独立主题插件；修改业务网页前端 CSS。
+- **输入（Input）**：目标子命令（`status` / `opacity` / `motion` / `export-cli` / `palette` / `validate`）、目标主题 ID（或 `all`）及预设参数。
+- **输出（Output）**：`lucky_ctl.py` 执行结果 + `validate`（0 Error / 0 Warning）自检回执 + 桌面端/CLI 刷新生效指引。
 
-| 主题 ID | 中文名称 | 模式 | 专属 Chat 四角文化纹章 | 最佳场景 |
-| :--- | :--- | :---: | :--- | :--- |
-| `gilded-midnight` | 星夜鎏金 · 寰宇纳福 | `dark` | 盘长结 / 蓝眼 / 四叶草 / 莲花 | 主力全天候暗色 |
-| `auspicious-ivory` | 宣纸朱金 · 东方吉运 | `light` | 盘长结 / 莲花 / 达拉 / 马蹄铁 | 日间暖纸长文阅读 |
-| `emerald-clover` | 翡翠四叶 · 凯尔特林语 | `dark` | 四叶草 / 汉努之环 / 马蹄铁 / 达拉 | 深夜长编码护眼 |
-| `aegean-nazar` | 爱琴蓝眼 · 地中海守护 | `dark` | 蓝眼 / 安卡 / 星盘 / 莲花 | 冷静排错与深度架构 |
-| `nordic-mist` | 极光晴雪 · 北欧晨曦 | `light` | 汉努之环 / 星盘 / 达拉 / 四叶草 | 日间清冷高亮极简 |
+## 3. 核心工作流（Workflow）
 
-## 硬性防回归底线
+1. **脚本路径解析**：由本 `SKILL.md` 向上两级定位 `<PLUGIN_ROOT>`（Windows PowerShell 传完整绝对路径，**严禁向 `python` 传裸 `~`**）。
+2. **按诉求执行原子命令**（场景速配：日间长文→`auspicious-ivory`+`standard`；录屏极简→`nordic-mist`+`chat-off`；深夜长编码→`emerald-clover`+`subtle`+`motion off`；冷静排错→`aegean-nazar`+`standard`；主力全天候暗色→`gilded-midnight`）：
+   ```powershell
+   # 1. 实时状态与对比度体检
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" status
 
-1. 绝不将 `card` / `cardStrong` 改为带透明通道的 8 位 Hex（保持 100% 不透明）。
-2. 绝不破坏 `background === sidebar`。
-3. 绝不删除 SVG 中的 `@media (prefers-reduced-motion: reduce)`。
+   # 2. 调节壁纸透明度（preset: rich | standard | subtle | chat-off | all-off）
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" opacity <preset> --theme <id|all>
 
----
+   # 3. 开关壁纸 SVG 动效
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" motion <on|off> --theme <id|all>
 
-## 常用确定性命令
+   # 4. 导出配色到 Antigravity CLI（追加 --apply-adaptive 可选开启日夜自动切换）
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" export-cli --theme <id|all>
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" export-cli --theme all --apply-adaptive --dark gilded-midnight --light auspicious-ivory
 
-- **查看 5 套主题实时状态与对比度体检**：
-  ```bash
-  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" status
-  ```
-- **一键调节壁纸透明度 / 切纯色免打扰**（`preset` 可选 `rich` 浓 / `standard` 标准 / `subtle` 极淡 / `chat-off` 保留 Home 仅关 Chat / `all-off` 全关纯色；`--theme` 可选具体主题 ID 或 `all`）：
-  ```bash
-  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" opacity <preset> --theme <id|all>
-  ```
-- **单独开关 SVG 动效**：
-  ```bash
-  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" motion <on|off> --theme <id|all>
-  ```
-- **一键导出原生配色到 Antigravity CLI 终端**（默认仅按官方 `colors` + `code` Schema 写入 `~/.gemini/antigravity-cli/themes/world-lucky-<id>.json`，不碰 `settings.json`；若用户明确希望开启 CLI 日夜自动切换，可追加 `--apply-adaptive` 无损合并启用）：
-  ```bash
-  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" export-cli --theme <id|all>
-  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" export-cli --theme all --apply-adaptive --dark gilded-midnight --light auspicious-ivory
-  ```
-- **导出完整 UI 与 18 项语法高亮 WCAG 对比度审计矩阵**：
-  ```bash
-  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" palette --theme <id|all> --format <table|markdown|json>
-  ```
-- **完整插件自检（0 Error / 0 Warning 门禁）**：
-  ```bash
-  <PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" validate
-  ```
+   # 5. 输出完整 UI + 18 项语法高亮 WCAG 对比度审计表
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" palette --theme <id|all> --format markdown
+   ```
+3. **变更后必跑自检与刷新提示**：
+   - 凡执行过修改类子命令（`opacity` / `motion` / `export-cli`），必须紧接着跑：`python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" validate`；
+   - 提示用户在 `[World Lucky Charms（寰宇纳福）](customization://<dir>)`（默认 `world-lucky-charms`）点 **Apply**（或在 **Settings > Appearance > Preset** 切一次 `Default` 再切回）刷新桌面缓存；若导出了 CLI，提示在终端 `agy` 内输入 `/theme` 选用 `World Lucky - ...`。
 
-## 场景快捷推荐指南
+## 4. 硬红线与护栏（Hard Guardrails）
 
-当用户说“我要写长文档 / 要熬夜改 Bug / 要录屏演示”等场景诉求时：
-- **日间写文档 / 暖护眼**：推荐 `auspicious-ivory` + `standard`
-- **日间极简 / 演示录屏**：推荐 `nordic-mist` + `chat-off`（或 `subtle`）
-- **深夜长续航编码**：推荐 `emerald-clover` + `subtle` + `motion off`（极致安静）
-- **深度调试 / 复盘分析**：推荐 `aegean-nazar` + `standard`
+- 严禁绕过 `lucky_ctl.py` 手改主题 JSON 将 `card` / `cardStrong` 改成带透明通道的 8 位 Hex（必须 100% 不透明）；
+- 严禁破坏 `background === sidebar` 一致性或删掉 SVG 壁纸中的 `@media (prefers-reduced-motion: reduce)`；
+- 若在全局插件目录做了持久化代码/主题调整，须保持与源码真源仓 `D:\Work\30_开发与工具\本地脚本\world-lucky-charms` 一致。
 
-## 变更后收尾提示
+## 5. 验收方式（Verification & Acceptance）
 
-每次修改主题或壁纸后：
-1. 顺手跑一次 `validate` 确认 0 Error / 0 Warning。
-2. 提醒用户：如当前已激活该主题，可在 **Settings > Appearance > Preset** 先切一次 `Default` 再切回（或在 `[World Lucky Charms（寰宇纳福）](customization://<dir>)` 重新点 **Apply**，`<dir>` 为实际插件目录名，默认 `world-lucky-charms`）即可立刻刷新桌面端缓存。
-3. 若执行了 `export-cli`，告知用户可在终端启动 `agy` 后输入 `/theme` 直接选用新导出的 `World Lucky - ...` 主题。
+- **门禁判定**：`python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" validate` 输出 `0 errors, 0 warnings` 且退出码 `= 0`。
+- **交付汇报**：简报当前生效参数、`validate` 实跑输出与一键刷新入口链接。

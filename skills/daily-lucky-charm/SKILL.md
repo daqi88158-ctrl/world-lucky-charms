@@ -1,46 +1,50 @@
 ---
 name: daily-lucky-charm
 description: >-
-  每日一国好运文化签技能（/daily-lucky-charm）。从内置 28 国真实民俗典故库抽取今日好运象征，输出精炼克制的「今日寰宇好运签」（国家与象征、50字内硬核民俗由来、克制开工短语、契合主题及当前时段护眼建议）。当用户调用 /daily-lucky-charm 或说“抽取今日一国好运象征与开工短签”、“今日好运签”时触发。
+  每日一国好运文化签技能（/daily-lucky-charm）。从 World Lucky Charms 插件内置 28 国真实民俗典故库确定性抽取今日（或指定国家/随机）好运象征、50字内硬核民俗考据、克制开工短签及契合主题推荐。不适用：调整主题配色、壁纸透明度或导出 CLI 主题（走 lucky-theme-tuner）。
 ---
 
-# Daily Lucky Charm（每日一国好运文化签）
+# daily-lucky-charm（每日一国好运文化签技能）
 
-## 脚本定位（跨平台与任意安装目录通用）
+## 1. 核心职责与边界（Scope & Boundaries）
 
-优先以本 `SKILL.md` 文件所在目录向上两级定位 `<PLUGIN_ROOT>/scripts/lucky_ctl.py`（兼容 Marketplace 目录 ID、工作区安装与自定义文件夹名）。
-- **Windows PowerShell**：不要把裸 `~` 直接传给 `python`（PowerShell 不会为外部命令展开 `~`），请使用完整路径或 `$env:USERPROFILE`，例如：
-  `python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" draw`
-- **macOS / Linux**：优先用 `python3`（若不可用再回退 `python`）：
-  `python3 "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw`
+- **单一职责**：调用插件内置零依赖脚本 `<PLUGIN_ROOT>/scripts/lucky_ctl.py draw`，从已考据的 28 国民俗库中输出高信噪比、克制沉稳的「今日寰宇好运签」。
+- **互斥边界**：修改 `world-lucky-charms` 壁纸透明度、开关 SVG 动效、审计对比度或导出 CLI 主题走同插件的 `lucky-theme-tuner`；新建其他主题插件走内置 `theme`。
 
-## 执行流程
+## 2. 触发条件与输入输出（Triggers & I/O Contract）
 
-1. **优先调用内置脚本精准抽签**（零误差、不靠心算，支持全平台 UTF-8 输出）：
-   - 默认每日主签：
-     `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw`
-   - 用户说“换一张 / 随机再抽”：
-     `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --random`
-   - 用户指定国家/地区/符号/区域别名（如“北欧”“地中海”“中国结”“冰岛”“希腊”“四叶草”）：
-     `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --country "<关键词>"`
-   - 指定日期（ISO 格式 `YYYY-MM-DD`）：
-     `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --date "YYYY-MM-DD"`
-   - 终端人类直读卡片或 28 国全表速查（供用户在终端直接体验，Agent 调用默认不加 `--pretty` 以读取结构化 JSON）：
-     `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --pretty` / `<PY> "<PLUGIN_ROOT>/scripts/lucky_ctl.py" draw --list --pretty`
-   *(若当前环境无法运行 Python，可直接读取同目录 `references/world-charms.md` 按当天日期选取。)*
-2. **严格按下方精简模板输出**（零废话、零说教、不堆鸡汤；链接中的 `<dir>` 取实际插件安装目录名，默认 `world-lucky-charms`）：
+- **触发条件**：用户调用 `/daily-lucky-charm`，或说“今日好运签”“抽一张开工签”“换一张北欧/希腊好运签”。
+- **拒触发条件**：常规代码开发、修改 UI 主题配置参数。
+- **输入（Input）**：抽签模式（默认按今日日期确定性抽取 / `--random` 随机换签 / `--country "<关键词>"` 指定国家地区或器物 / `--date "YYYY-MM-DD"` 指定日期）。
+- **输出（Output）**：严格套用第 3 节 4 行精简 Markdown 卡片（含 `[World Lucky Charms（寰宇纳福）](customization://<dir>)` 一键跳转链接，`<dir>` 取实际插件目录名，默认 `world-lucky-charms`）。
 
-```markdown
-### 今日寰宇好运签 · <国家/地区>「<幸运象征名称>」
+## 3. 核心工作流（Workflow）
 
-- **文化徽记**：<原文名> · <核心寓意>
-- **民俗由来**：<严格 ≤ 50 字的真实硬核民俗考据，直接取自脚本返回的 origin>
-- **开工短签**：<1 句克制、沉稳、聚焦行动的短语，约 12–22 字>
-- **今日契合主题**：**<最契合的 1 套插件主题名>**（`<theme-id>`）——<一句话点出色彩呼应，附当前时段建议，可于 [World Lucky Charms（寰宇纳福）](customization://<dir>) 一键切换>
-```
+1. **定位并运行确定性抽签脚本**（由本 `SKILL.md` 向上两级定位 `<PLUGIN_ROOT>`；Windows PowerShell 必须传完整路径或 `$env:USERPROFILE`，**严禁向 `python` 传裸 `~`**）：
+   ```powershell
+   # 默认今日签（返回 UTF-8 JSON，不靠模型心算）
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" draw
+   # 随机换签 / 按国家或象征筛选 / 指定日期
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" draw --random
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" draw --country "<关键词>"
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" draw --date "YYYY-MM-DD"
+   ```
+   *（仅在无 Python 运行环境时，回退只读 `<PLUGIN_ROOT>/skills/daily-lucky-charm/references/world-charms.md` 按日期选取。）*
+2. **按固定精简模板输出（零寒暄废话）**：
+   ```markdown
+   ### 今日寰宇好运签 · <国家/地区>「<幸运象征名称>」
 
-## 质量红线
+   - **文化徽记**：<原文名> · <核心寓意>
+   - **民俗由来**：<严格 ≤ 50 字的真实民俗考据，直接取自脚本返回的 origin>
+   - **开工短签**：<1 句克制、沉稳、聚焦行动的短语，12–22 字>
+   - **今日契合主题**：**<最契合的 1 套插件主题名>**（`<theme-id>`）——<一句话色彩呼应与当前时段护眼建议，可于 [World Lucky Charms（寰宇纳福）](customization://<dir>) 一键切换>
+   ```
 
-- **民俗由来字数硬卡 ≤ 50 字**（直接沿用 `references/world-charms.md` 已核验条目，绝不编造）。
-- **开工短签保持克制高级感**：不写“加油冲鸭”“好运爆棚”等廉价鸡汤；强调秩序、专注、澄明与稳步推进。
-- **从 5 套插件主题中精准推荐 1 套**：`gilded-midnight`（星夜鎏金）、`auspicious-ivory`（宣纸朱金）、`emerald-clover`（翡翠四叶）、`aegean-nazar`（爱琴蓝眼）、`nordic-mist`（极光晴雪）。
+## 4. 硬红线与护栏（Hard Guardrails）
+
+- **考据守真与字数硬限**：「民俗由来」严格 `<= 50` 字，必须源自 `world-charms.md` / 脚本核验数据，严禁凭空编造伪民俗；
+- **克制审美**：「开工短签」严禁出现“加油冲鸭”“好运爆棚”“暴富”等廉价鸡汤口号；推荐主题必须属于插件现役 5 套（`gilded-midnight`、`auspicious-ivory`、`emerald-clover`、`aegean-nazar`、`nordic-mist`）。
+
+## 5. 验收方式（Verification & Acceptance）
+
+- **完成判定**：`lucky_ctl.py draw` 退出码 `= 0`；输出卡片 4 要素齐全、`民俗由来 <= 50 字`、`customization://<dir>` 链接目录名与实际安装目录一致。

@@ -31,8 +31,8 @@ description: >-
    # 2. 调节壁纸透明度（preset: rich | standard | subtle | chat-off | all-off）
    python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" opacity <preset> --theme <id|all>
 
-   # 3. 开关壁纸 SVG 动效
-   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" motion <on|off> --theme <id|all>
+   # 3. 开关壁纸 SVG 动效（on=跟随系统 | always=系统关动画时也仅让壁纸动 | off=彻底静默）
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" motion <on|always|off> --theme <id|all>
 
    # 4. 导出配色到 Antigravity CLI（追加 --apply-adaptive 可选开启日夜自动切换）
    python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" export-cli --theme <id|all>

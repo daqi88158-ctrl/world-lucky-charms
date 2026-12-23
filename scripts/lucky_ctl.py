@@ -92,6 +92,16 @@ CHARM_SEARCH_ALIASES = {
 
 ANIM_HOOK_ON = "/* LUCKY-ANIM-HOOK */"
 ANIM_HOOK_OFF = "/* LUCKY-ANIM-HOOK-OFF */ *, *::before, *::after { animation: none !important; }"
+PRM_BLOCK_STD = (
+    "@media (prefers-reduced-motion: reduce) {\n"
+    "      *, *::before, *::after { animation: none !important; transition: none !important; }\n"
+    "    }"
+)
+PRM_BLOCK_ALWAYS = (
+    "@media (prefers-reduced-motion: reduce) {\n"
+    "      /* LUCKY-PRM-ALWAYS */ .dust-a, .dust-b, .dust-c { opacity: 0.45; }\n"
+    "    }"
+)
 
 
 def configure_utf8_stdio() -> None:
@@ -386,11 +396,17 @@ def cmd_status(_args: argparse.Namespace) -> int:
         h_op = str(wp["home"]["opacity"]) if "home" in wp else "OFF"
         c_op = str(wp["chat"]["opacity"]) if "chat" in wp else "OFF"
         prefix = THEME_ASSET_PREFIX[tid]
-        h_off = "LUCKY-ANIM-HOOK-OFF" in (ASSETS_DIR / f"{prefix}-home.svg").read_text(encoding="utf-8")
-        c_off = "LUCKY-ANIM-HOOK-OFF" in (ASSETS_DIR / f"{prefix}-chat.svg").read_text(encoding="utf-8")
+        h_raw = (ASSETS_DIR / f"{prefix}-home.svg").read_text(encoding="utf-8")
+        c_raw = (ASSETS_DIR / f"{prefix}-chat.svg").read_text(encoding="utf-8")
+        h_off = "LUCKY-ANIM-HOOK-OFF" in h_raw
+        c_off = "LUCKY-ANIM-HOOK-OFF" in c_raw
+        h_alw = "LUCKY-PRM-ALWAYS" in h_raw
+        c_alw = "LUCKY-PRM-ALWAYS" in c_raw
         if h_off and c_off:
             motion = "OFF"
-        elif not h_off and not c_off:
+        elif not h_off and not c_off and h_alw and c_alw:
+            motion = "ALWAYS"
+        elif not h_off and not c_off and not h_alw and not c_alw:
             motion = "ON"
         else:
             motion = "MIXED"
@@ -444,7 +460,7 @@ def cmd_opacity(args: argparse.Namespace) -> int:
 
 def cmd_motion(args: argparse.Namespace) -> int:
     targets = resolve_themes(args.theme)
-    turn_on = args.state == "on"
+    mode = args.state
 
     staged: list[tuple[Path, str]] = []
     for tid in targets:
@@ -452,16 +468,22 @@ def cmd_motion(args: argparse.Namespace) -> int:
         for kind in ("home", "chat"):
             sf = ASSETS_DIR / f"{prefix}-{kind}.svg"
             raw = sf.read_text(encoding="utf-8")
-            if turn_on:
-                updated = raw.replace(ANIM_HOOK_OFF, ANIM_HOOK_ON)
-            else:
-                updated = raw.replace(ANIM_HOOK_ON, ANIM_HOOK_OFF) if ANIM_HOOK_OFF not in raw else raw
+            updated = raw
+            if mode == "off":
+                updated = updated.replace(PRM_BLOCK_ALWAYS, PRM_BLOCK_STD)
+                updated = updated.replace(ANIM_HOOK_ON, ANIM_HOOK_OFF) if ANIM_HOOK_OFF not in updated else updated
+            elif mode == "on":
+                updated = updated.replace(ANIM_HOOK_OFF, ANIM_HOOK_ON)
+                updated = updated.replace(PRM_BLOCK_ALWAYS, PRM_BLOCK_STD)
+            else:  # always: run calmly even when OS reduced-motion is enabled
+                updated = updated.replace(ANIM_HOOK_OFF, ANIM_HOOK_ON)
+                updated = updated.replace(PRM_BLOCK_STD, PRM_BLOCK_ALWAYS)
             ET.fromstring(updated)
             staged.append((sf, updated))
 
     for sf, updated in staged:
         atomic_write_text(sf, updated)
-        print(f"[OK] {sf.name}: motion={args.state.upper()}")
+        print(f"[OK] {sf.name}: motion={mode.upper()}")
     return 0
 
 
@@ -994,7 +1016,7 @@ def main() -> int:
     p_op.add_argument("--theme", default="all")
 
     p_mo = sub.add_parser("motion")
-    p_mo.add_argument("state", choices=["on", "off"])
+    p_mo.add_argument("state", choices=["on", "off", "always"])
     p_mo.add_argument("--theme", default="all")
 
     p_ex = sub.add_parser("export-cli")

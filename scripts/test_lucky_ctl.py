@@ -162,7 +162,10 @@ class LuckyCtlRegressionTests(unittest.TestCase):
             self.assertNotIn("chat", gm["wallpapers"])
 
             self.assertEqual(run_sb("motion", "off", "--theme", "gilded-midnight").returncode, 0)
+            self.assertEqual(run_sb("motion", "always", "--theme", "gilded-midnight").returncode, 0)
+            self.assertIn("LUCKY-PRM-ALWAYS", (sandbox / "assets" / "midnight-chat.svg").read_text(encoding="utf-8"))
             self.assertEqual(run_sb("motion", "on", "--theme", "gilded-midnight").returncode, 0)
+            self.assertNotIn("LUCKY-PRM-ALWAYS", (sandbox / "assets" / "midnight-chat.svg").read_text(encoding="utf-8"))
             self.assertEqual(run_sb("opacity", "standard", "--theme", "gilded-midnight").returncode, 0)
             val = run_sb("validate")
             self.assertEqual(val.returncode, 0, msg=val.stdout + val.stderr)

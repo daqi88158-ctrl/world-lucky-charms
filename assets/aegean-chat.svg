@@ -1,22 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1050" preserveAspectRatio="xMidYMid slice">
   <style>
-    @keyframes floatSerene { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
-    @keyframes floatCounter { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(4px); } }
-    @keyframes breatheAura { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.94; } }
-    @keyframes shimmerCelestial { 0%, 100% { opacity: 0.62; } 50% { opacity: 0.95; } }
-    @keyframes driftStarA { 0%, 100% { transform: translate(0px, 0px); opacity: 0.28; } 50% { transform: translate(3px, -8px); opacity: 0.90; } }
-    @keyframes driftStarB { 0%, 100% { transform: translate(0px, 0px); opacity: 0.24; } 50% { transform: translate(-3px, -7px); opacity: 0.84; } }
-    .float-a { animation: floatSerene 16s ease-in-out infinite; }
-    .float-b { animation: floatCounter 20s ease-in-out infinite; animation-delay: -5s; }
-    .float-c { animation: floatSerene 24s ease-in-out infinite; animation-delay: -11s; }
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes orbitFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -120; } }
+    @keyframes orbitFlowRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 120; } }
+    @keyframes floatGraceA { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-7px) scale(1.025); } }
+    @keyframes floatGraceB { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(7px) scale(1.022); } }
+    @keyframes gemPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    @keyframes breatheAura { 0%, 100% { opacity: 0.50; } 50% { opacity: 1; } }
+    @keyframes twinkleStar { 0%, 100% { opacity: 0.25; transform: scale(0.82); } 50% { opacity: 1; transform: scale(1.18); } }
+    @keyframes riseDust { 0% { transform: translate(0px, 14px); opacity: 0; } 25% { opacity: 0.85; } 80% { opacity: 0.65; } 100% { transform: translate(5px, -24px); opacity: 0; } }
+    .spin-cw { transform-box: fill-box; transform-origin: center; animation: spinCW 26s linear infinite; }
+    .spin-ccw { transform-box: fill-box; transform-origin: center; animation: spinCCW 28s linear infinite; }
+    .orbit-flow { animation: orbitFlow 16s linear infinite; }
+    .orbit-flow-rev { animation: orbitFlowRev 20s linear infinite; }
+    .float-a { transform-box: fill-box; transform-origin: center; animation: floatGraceA 12s ease-in-out infinite; }
+    .float-b { transform-box: fill-box; transform-origin: center; animation: floatGraceB 14s ease-in-out infinite; animation-delay: -4s; }
+    .float-c { transform-box: fill-box; transform-origin: center; animation: floatGraceA 16s ease-in-out infinite; animation-delay: -8s; }
+    .gem-pulse { animation: gemPulse 12s ease-in-out infinite; }
     .breathe { animation: breatheAura 14s ease-in-out infinite; }
     .breathe-slow { animation: breatheAura 18s ease-in-out infinite; animation-delay: -6s; }
-    .shimmer { animation: shimmerCelestial 16s ease-in-out infinite; }
-    .star-a { animation: driftStarA 20s ease-in-out infinite; }
-    .star-b { animation: driftStarB 24s ease-in-out infinite; animation-delay: -8s; }
-    .star-c { animation: driftStarA 28s ease-in-out infinite; animation-delay: -14s; }
+    .star-a { transform-box: fill-box; transform-origin: center; animation: twinkleStar 12s ease-in-out infinite; }
+    .star-b { transform-box: fill-box; transform-origin: center; animation: twinkleStar 15s ease-in-out infinite; animation-delay: -5s; }
+    .star-c { transform-box: fill-box; transform-origin: center; animation: twinkleStar 18s ease-in-out infinite; animation-delay: -10s; }
+    .dust-a { animation: riseDust 16s ease-in-out infinite; }
+    .dust-b { animation: riseDust 20s ease-in-out infinite; animation-delay: -7s; }
+    .dust-c { animation: riseDust 24s ease-in-out infinite; animation-delay: -13s; }
     @media (max-width: 768px) {
-      .chat-side-crest { opacity: 0.35; }
+      .chat-side-crest { opacity: 0.36; }
       .chat-side-orbit { display: none !important; }
     }
     @media (max-width: 480px) {
@@ -29,19 +40,19 @@
   </style>
   <defs>
     <linearGradient id="maskH" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#000000"/><stop offset="3.5%" stop-color="#FFFFFF"/><stop offset="96.5%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#000000"/>
+      <stop offset="0%" stop-color="#000000"/><stop offset="2.8%" stop-color="#FFFFFF"/><stop offset="97.2%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#000000"/>
     </linearGradient>
     <linearGradient id="maskV" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#000000"/><stop offset="4%" stop-color="#FFFFFF"/><stop offset="96%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#000000"/>
+      <stop offset="0%" stop-color="#000000"/><stop offset="3.5%" stop-color="#FFFFFF"/><stop offset="96.5%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#000000"/>
     </linearGradient>
     <mask id="edgeFeatherH"><rect width="1500" height="1050" fill="url(#maskH)"/></mask>
     <mask id="edgeFeatherV"><rect width="1500" height="1050" fill="url(#maskV)"/></mask>
     <linearGradient id="foil" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F7D782"/><stop offset="48%" stop-color="#E3B341"/><stop offset="100%" stop-color="#A67C1E"/>
+      <stop offset="0%" stop-color="#FCE096"/><stop offset="48%" stop-color="#E3B341"/><stop offset="100%" stop-color="#987018"/>
     </linearGradient>
     <linearGradient id="orbitV" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#F7D782" stop-opacity="0"/><stop offset="14%" stop-color="#F7D782" stop-opacity="0.72"/>
-      <stop offset="50%" stop-color="#E3B341" stop-opacity="0.45"/><stop offset="86%" stop-color="#F7D782" stop-opacity="0.72"/>
+      <stop offset="0%" stop-color="#FCE096" stop-opacity="0"/><stop offset="12%" stop-color="#FCE096" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#E3B341" stop-opacity="0.62"/><stop offset="88%" stop-color="#FCE096" stop-opacity="0.88"/>
       <stop offset="100%" stop-color="#E3B341" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="haloMain" cx="50%" cy="50%" r="50%">
@@ -54,106 +65,164 @@
       <stop offset="0%" stop-color="#E3B341" stop-opacity="0.42"/><stop offset="56%" stop-color="#E3B341" stop-opacity="0.09"/><stop offset="100%" stop-color="#E3B341" stop-opacity="0"/>
     </radialGradient>
     <g id="cloud-geo" fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M0 15 L18 15 C24 15, 27 7, 34 7 C40 7, 43 11.5, 39.5 15 C37.5 17, 33 16, 34 12.5 C35 9.8, 39.5 9.8, 42.5 12.5 C48 8, 59 8, 65 13.5 C69 17, 66 22, 58 22 L13 22" stroke-width="1.15"/>
-      <path d="M20 26 L56 26" stroke-width="0.6" stroke-dasharray="1.8 4" opacity="0.68"/>
+      <path d="M0 15 L18 15 C24 15, 27 7, 34 7 C40 7, 43 11.5, 39.5 15 C37.5 17, 33 16, 34 12.5 C35 9.8, 39.5 9.8, 42.5 12.5 C48 8, 59 8, 65 13.5 C69 17, 66 22, 58 22 L13 22" stroke-width="1.25"/>
+      <path d="M20 26 L56 26" stroke-width="0.65" stroke-dasharray="2 4" opacity="0.72"/>
     </g>
-    <path id="star4" d="M0 -7 L1.3 -1.3 L7 0 L1.3 1.3 L0 7 L-1.3 1.3 L-7 0 L-1.3 -1.3 Z" fill="#F7D782"/>
+    <path id="star4" d="M0 -8 L1.5 -1.5 L8 0 L1.5 1.5 L0 8 L-1.5 1.5 L-8 0 L-1.5 -1.5 Z" fill="#FCE096"/>
     <g id="astro-cross" fill="none" stroke="url(#foil)" stroke-linecap="round">
-      <circle cx="0" cy="0" r="6" stroke-width="0.6" opacity="0.65"/>
-      <path d="M0 -10 L0 -4 M0 4 L0 10 M-10 0 L-4 0 M4 0 L10 0" stroke-width="0.65" opacity="0.72"/>
-      <circle cx="0" cy="0" r="1.6" fill="#F7D782" stroke="none"/>
+      <circle cx="0" cy="0" r="6.5" stroke-width="0.7" opacity="0.72"/>
+      <path d="M0 -11 L0 -4 M0 4 L0 11 M-11 0 L-4 0 M4 0 L11 0" stroke-width="0.75" opacity="0.82"/>
+      <circle cx="0" cy="0" r="1.8" fill="#FCE096" stroke="none"/>
     </g>
-    <g id="crest-ankh">
-      <circle cx="60" cy="60" r="52" fill="url(#haloRight)" class="breathe" opacity="0.38"/>
-      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round" transform="translate(-8, -4)">
-        <circle cx="68" cy="64" r="48" stroke-width="0.55" stroke-dasharray="1.6 4.6" opacity="0.72"/>
-        <circle cx="68" cy="64" r="41" stroke-width="0.85" opacity="0.62"/>
-        <circle cx="68" cy="24" r="6.5" fill="#E3B341" fill-opacity="0.24" stroke-width="1.35"/>
-        <path d="M56 54 C42 46, 26 48, 22 58 C32 64, 44 65, 56 62" fill="#E3B341" fill-opacity="0.10" stroke-width="1.2"/>
-        <path d="M80 54 C94 46, 110 48, 114 58 C104 64, 92 65, 80 62" fill="#E3B341" fill-opacity="0.10" stroke-width="1.2"/>
-        <path d="M68 58 C57 47, 57 34, 68 34 C79 34, 79 47, 68 58 Z" fill="#E3B341" fill-opacity="0.10" stroke-width="2.1"/>
-        <line x1="51" y1="60" x2="85" y2="60" stroke-width="2.1"/>
-        <line x1="68" y1="58" x2="68" y2="96" stroke-width="2.1"/>
-        <path d="M68 41 L72.5 46 L68 51 L63.5 46 Z" fill="#F7D782" fill-opacity="0.75" stroke="none"/>
-      </g>
+    <g id="bezel-cw" class="spin-cw" fill="none" stroke="url(#foil)">
+      <circle cx="60" cy="60" r="52.5" stroke-width="0.65" stroke-dasharray="2.2 4.5" opacity="0.52"/>
+      <circle cx="60" cy="60" r="46.5" stroke-width="0.55" opacity="0.52"/>
+      <g opacity="0.52"><line x1="108.7" y1="60.0" x2="115.2" y2="60.0" stroke-width="1.05" opacity="0.85"/><line x1="108.8" y1="73.1" x2="112.2" y2="74.0" stroke-width="0.55" opacity="0.55"/><line x1="103.7" y1="85.2" x2="106.8" y2="87.0" stroke-width="0.55" opacity="0.55"/><line x1="95.7" y1="95.7" x2="98.2" y2="98.2" stroke-width="0.55" opacity="0.55"/><line x1="85.2" y1="103.7" x2="87.0" y2="106.8" stroke-width="0.55" opacity="0.55"/><line x1="73.1" y1="108.8" x2="74.0" y2="112.2" stroke-width="0.55" opacity="0.55"/><line x1="60.0" y1="108.7" x2="60.0" y2="115.2" stroke-width="1.05" opacity="0.85"/><line x1="46.9" y1="108.8" x2="46.0" y2="112.2" stroke-width="0.55" opacity="0.55"/><line x1="34.8" y1="103.7" x2="33.0" y2="106.8" stroke-width="0.55" opacity="0.55"/><line x1="24.3" y1="95.7" x2="21.8" y2="98.2" stroke-width="0.55" opacity="0.55"/><line x1="16.3" y1="85.2" x2="13.2" y2="87.0" stroke-width="0.55" opacity="0.55"/><line x1="11.2" y1="73.1" x2="7.8" y2="74.0" stroke-width="0.55" opacity="0.55"/><line x1="11.3" y1="60.0" x2="4.8" y2="60.0" stroke-width="1.05" opacity="0.85"/><line x1="11.2" y1="46.9" x2="7.8" y2="46.0" stroke-width="0.55" opacity="0.55"/><line x1="16.3" y1="34.7" x2="13.2" y2="33.0" stroke-width="0.55" opacity="0.55"/><line x1="24.3" y1="24.3" x2="21.8" y2="21.8" stroke-width="0.55" opacity="0.55"/><line x1="34.7" y1="16.3" x2="33.0" y2="13.2" stroke-width="0.55" opacity="0.55"/><line x1="46.9" y1="11.2" x2="46.0" y2="7.8" stroke-width="0.55" opacity="0.55"/><line x1="60.0" y1="11.3" x2="60.0" y2="4.8" stroke-width="1.05" opacity="0.85"/><line x1="73.1" y1="11.2" x2="74.0" y2="7.8" stroke-width="0.55" opacity="0.55"/><line x1="85.2" y1="16.3" x2="87.0" y2="13.2" stroke-width="0.55" opacity="0.55"/><line x1="95.7" y1="24.3" x2="98.2" y2="21.8" stroke-width="0.55" opacity="0.55"/><line x1="103.7" y1="34.7" x2="106.8" y2="33.0" stroke-width="0.55" opacity="0.55"/><line x1="108.8" y1="46.9" x2="112.2" y2="46.0" stroke-width="0.55" opacity="0.55"/></g>
+      <circle cx="60" cy="7.5" r="2.1" fill="#FCE096" stroke="none"/>
+      <circle cx="60" cy="112.5" r="1.6" fill="#4BA3E3" stroke="none"/>
     </g>
-    <g id="crest-astrolabe">
-      <circle cx="60" cy="60" r="46" fill="url(#haloMain)" class="breathe-slow" opacity="0.32"/>
+    <g id="bezel-ccw" class="spin-ccw" fill="none" stroke="url(#foil)">
+      <circle cx="60" cy="60" r="52.5" stroke-width="0.65" stroke-dasharray="1.8 4.2" opacity="0.52"/>
+      <circle cx="60" cy="60" r="46.5" stroke-width="0.55" opacity="0.52"/>
+      <g opacity="0.52"><line x1="108.7" y1="60.0" x2="115.2" y2="60.0" stroke-width="1.05" opacity="0.85"/><line x1="108.8" y1="73.1" x2="112.2" y2="74.0" stroke-width="0.55" opacity="0.55"/><line x1="103.7" y1="85.2" x2="106.8" y2="87.0" stroke-width="0.55" opacity="0.55"/><line x1="95.7" y1="95.7" x2="98.2" y2="98.2" stroke-width="0.55" opacity="0.55"/><line x1="85.2" y1="103.7" x2="87.0" y2="106.8" stroke-width="0.55" opacity="0.55"/><line x1="73.1" y1="108.8" x2="74.0" y2="112.2" stroke-width="0.55" opacity="0.55"/><line x1="60.0" y1="108.7" x2="60.0" y2="115.2" stroke-width="1.05" opacity="0.85"/><line x1="46.9" y1="108.8" x2="46.0" y2="112.2" stroke-width="0.55" opacity="0.55"/><line x1="34.8" y1="103.7" x2="33.0" y2="106.8" stroke-width="0.55" opacity="0.55"/><line x1="24.3" y1="95.7" x2="21.8" y2="98.2" stroke-width="0.55" opacity="0.55"/><line x1="16.3" y1="85.2" x2="13.2" y2="87.0" stroke-width="0.55" opacity="0.55"/><line x1="11.2" y1="73.1" x2="7.8" y2="74.0" stroke-width="0.55" opacity="0.55"/><line x1="11.3" y1="60.0" x2="4.8" y2="60.0" stroke-width="1.05" opacity="0.85"/><line x1="11.2" y1="46.9" x2="7.8" y2="46.0" stroke-width="0.55" opacity="0.55"/><line x1="16.3" y1="34.7" x2="13.2" y2="33.0" stroke-width="0.55" opacity="0.55"/><line x1="24.3" y1="24.3" x2="21.8" y2="21.8" stroke-width="0.55" opacity="0.55"/><line x1="34.7" y1="16.3" x2="33.0" y2="13.2" stroke-width="0.55" opacity="0.55"/><line x1="46.9" y1="11.2" x2="46.0" y2="7.8" stroke-width="0.55" opacity="0.55"/><line x1="60.0" y1="11.3" x2="60.0" y2="4.8" stroke-width="1.05" opacity="0.85"/><line x1="73.1" y1="11.2" x2="74.0" y2="7.8" stroke-width="0.55" opacity="0.55"/><line x1="85.2" y1="16.3" x2="87.0" y2="13.2" stroke-width="0.55" opacity="0.55"/><line x1="95.7" y1="24.3" x2="98.2" y2="21.8" stroke-width="0.55" opacity="0.55"/><line x1="103.7" y1="34.7" x2="106.8" y2="33.0" stroke-width="0.55" opacity="0.55"/><line x1="108.8" y1="46.9" x2="112.2" y2="46.0" stroke-width="0.55" opacity="0.55"/></g>
+      <circle cx="7.5" cy="60" r="2.0" fill="#FCE096" stroke="none"/>
+      <circle cx="112.5" cy="60" r="1.6" fill="#5CB4F2" stroke="none"/>
+    </g>
+    <g id="crest-nazar">
+      <use href="#bezel-ccw"/>
       <g fill="none" stroke="url(#foil)" stroke-linecap="round">
-        <circle cx="60" cy="60" r="40" stroke-width="1.75" opacity="0.86"/>
-        <circle cx="60" cy="60" r="32" stroke-width="0.65" stroke-dasharray="1.6 4.6" opacity="0.72"/>
-        <ellipse cx="60" cy="60" rx="40" ry="15" transform="rotate(-28 60 60)" stroke-width="0.95" opacity="0.76"/>
-        <ellipse cx="60" cy="60" rx="40" ry="15" transform="rotate(28 60 60)" stroke-width="0.95" opacity="0.76"/>
-        <path d="M60 14 L60 106 M14 60 L106 60" stroke-width="0.6" opacity="0.58"/>
-        <path d="M60 44 L62 58 L76 60 L62 62 L60 76 L58 62 L44 60 L58 58 Z" fill="#F7D782" stroke="none" opacity="0.9"/>
-        <circle cx="60" cy="60" r="2.5" fill="#E8EEF5" stroke="none"/>
+        <g stroke="#5CB4F2" opacity="0.65"><line x1="97.2" y1="60.0" x2="105.7" y2="60.0" stroke-width="1.05" opacity="0.85"/><line x1="93.8" y1="79.5" x2="98.5" y2="82.2" stroke-width="0.55" opacity="0.55"/><line x1="79.5" y1="93.8" x2="82.2" y2="98.5" stroke-width="0.55" opacity="0.55"/><line x1="60.0" y1="97.2" x2="60.0" y2="105.7" stroke-width="1.05" opacity="0.85"/><line x1="40.5" y1="93.8" x2="37.8" y2="98.5" stroke-width="0.55" opacity="0.55"/><line x1="26.2" y1="79.5" x2="21.5" y2="82.2" stroke-width="0.55" opacity="0.55"/><line x1="22.8" y1="60.0" x2="14.3" y2="60.0" stroke-width="1.05" opacity="0.85"/><line x1="26.2" y1="40.5" x2="21.5" y2="37.8" stroke-width="0.55" opacity="0.55"/><line x1="40.5" y1="26.2" x2="37.7" y2="21.5" stroke-width="0.55" opacity="0.55"/><line x1="60.0" y1="22.8" x2="60.0" y2="14.3" stroke-width="1.05" opacity="0.85"/><line x1="79.5" y1="26.2" x2="82.2" y2="21.5" stroke-width="0.55" opacity="0.55"/><line x1="93.8" y1="40.5" x2="98.5" y2="37.7" stroke-width="0.55" opacity="0.55"/></g>
+        <circle cx="60" cy="60" r="37" fill="#5CB4F2" fill-opacity="0.16" stroke-width="1.8"/>
+        <circle cx="60" cy="60" r="27" fill="#EEF4FA" fill-opacity="0.22" stroke="#5CB4F2" stroke-width="1.4"/>
+        <circle cx="60" cy="60" r="17.5" fill="#5CB4F2" fill-opacity="0.34" stroke="url(#foil)" stroke-width="1.15"/>
+        <circle cx="60" cy="60" r="9.5" fill="#0A111E" stroke="#FCE096" stroke-width="0.95"/>
+        <circle cx="63.5" cy="56.5" r="2.6" fill="#FCE096" stroke="none" class="gem-pulse"/>
+        <circle cx="57" cy="63" r="1.2" fill="#EEF4FA" stroke="none" opacity="0.8"/>
       </g>
     </g>
     <g id="crest-lotus">
-      <circle cx="60" cy="60" r="52" fill="url(#haloMain)" class="breathe-slow" opacity="0.38"/>
-      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round" transform="translate(-8, -4)">
-        <path d="M22 68 A46 46 0 0 1 114 68" stroke-width="0.55" stroke-dasharray="1.6 4.8" opacity="0.7"/>
-        <g fill="#F7D782" stroke="none" class="breathe">
-          <circle cx="68" cy="14" r="2.0"/><circle cx="56" cy="19" r="1.25" opacity="0.78"/><circle cx="80" cy="19" r="1.25" opacity="0.78"/>
-        </g>
-        <path d="M68 23 C81 42, 81 68, 68 89 C55 68, 55 42, 68 23 Z" fill="#E3B341" fill-opacity="0.10" stroke-width="2.05"/>
-        <path d="M68 35 L68 83" stroke-width="0.7" opacity="0.65"/>
-        <path d="M66 89 C46 79, 38 58, 44 35 C56 44, 63 62, 66 89 Z" fill="#4BA3E3" fill-opacity="0.10" stroke-width="1.35"/>
-        <path d="M70 89 C90 79, 98 58, 92 35 C80 44, 73 62, 70 89 Z" fill="#4BA3E3" fill-opacity="0.10" stroke-width="1.35"/>
-        <path d="M61 91 C36 91, 20 76, 17 54 C34 55, 51 68, 61 91 Z" fill="#E3B341" fill-opacity="0.10" stroke-width="1.15"/>
-        <path d="M75 91 C100 91, 116 76, 119 54 C102 55, 85 68, 75 91 Z" fill="#E3B341" fill-opacity="0.10" stroke-width="1.15"/>
-        <path d="M24 97 L112 97" stroke-width="1.1" opacity="0.82"/>
-        <path d="M38 103.5 L98 103.5" stroke-width="0.6" stroke-dasharray="1.8 4" opacity="0.62"/>
+      <use href="#bezel-ccw"/>
+      <g fill="#4BA3E3" fill-opacity="0.16" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 22 C69 38, 69 62, 60 80 C51 62, 51 38, 60 22 Z" stroke-width="1.75"/>
+        <path d="M60 80 C44 67, 36 48, 39 32 C50 41, 56 58, 60 80 Z" stroke-width="1.4"/>
+        <path d="M60 80 C76 67, 84 48, 81 32 C70 41, 64 58, 60 80 Z" stroke-width="1.4"/>
+        <path d="M60 82 C36 78, 22 64, 21 48 C35 53, 47 64, 60 82 Z" stroke-width="1.15"/>
+        <path d="M60 82 C84 78, 98 64, 99 48 C85 53, 73 64, 60 82 Z" stroke-width="1.15"/>
+        <path d="M30 89 Q60 97 90 89" fill="none" stroke-width="1.35"/>
+        <circle cx="60" cy="14.5" r="2.6" fill="#FCE096" stroke="none" class="gem-pulse"/>
+        <circle cx="51" cy="18.5" r="1.4" fill="#E3B341" stroke="none"/>
+        <circle cx="69" cy="18.5" r="1.4" fill="#E3B341" stroke="none"/>
       </g>
     </g>
-    <g id="crest-nazar">
-      <circle cx="60" cy="60" r="52" fill="url(#haloRight)" class="breathe-slow" opacity="0.38"/>
-      <g fill="none" stroke="url(#foil)" stroke-linecap="round">
-        <circle cx="60" cy="60" r="48" stroke-width="0.55" stroke-dasharray="1.5 4.5" opacity="0.74"/>
-        <circle cx="60" cy="60" r="41" stroke-width="1.0" opacity="0.82"/>
-        <path d="M60 9 L60 16 M60 104 L60 111 M9 60 L16 60 M104 60 L111 60" stroke-width="0.85" opacity="0.76"/>
-        <circle cx="60" cy="60" r="32" fill="#4BA3E3" fill-opacity="0.34" stroke="url(#foil)" stroke-width="2.0"/>
-        <circle cx="60" cy="60" r="21.5" fill="#E8EEF5" fill-opacity="0.36" stroke="url(#foil)" stroke-width="1.0"/>
-        <circle cx="60" cy="60" r="14" fill="#4BA3E3" fill-opacity="0.56" stroke="url(#foil)" stroke-width="0.65"/>
-        <circle cx="60" cy="60" r="7" fill="#0B121F" fill-opacity="0.84" stroke="none"/>
-        <path d="M60 54.5 L61.1 58.9 L65.5 60 L61.1 61.1 L60 65.5 L58.9 61.1 L54.5 60 L58.9 58.9 Z" fill="#F7D782" stroke="none" opacity="0.92"/>
+    <g id="crest-hannu">
+      <use href="#bezel-cw"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="35" y="35" width="50" height="50" rx="8" fill="#5CB4F2" fill-opacity="0.16" stroke-width="1.8"/>
+        <circle cx="35" cy="35" r="12" stroke-width="1.5"/>
+        <circle cx="85" cy="35" r="12" stroke-width="1.5"/>
+        <circle cx="35" cy="85" r="12" stroke-width="1.5"/>
+        <circle cx="85" cy="85" r="12" stroke-width="1.5"/>
+        <path d="M60 40 L64 56 L80 60 L64 64 L60 80 L56 64 L40 60 L56 56 Z" fill="#FCE096" fill-opacity="0.28" stroke-width="1.1"/>
+        <circle cx="60" cy="60" r="3.2" fill="#FCE096" stroke="none" class="gem-pulse"/>
+      </g>
+    </g>
+    <g id="crest-ankh">
+      <use href="#bezel-ccw"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 22 C71 22, 74 39, 60 51 C46 39, 49 22, 60 22 Z" fill="#E3B341" fill-opacity="0.16" stroke-width="1.85"/>
+        <line x1="60" y1="51" x2="60" y2="96" stroke-width="1.9"/>
+        <line x1="36" y1="56" x2="84" y2="56" stroke-width="1.85"/>
+        <path d="M40 56 C27 49, 20 58, 25 68 C31 66, 39 62, 46 60" stroke="#5CB4F2" stroke-width="1.15"/>
+        <path d="M80 56 C93 49, 100 58, 95 68 C89 66, 81 62, 74 60" stroke="#5CB4F2" stroke-width="1.15"/>
+        <circle cx="60" cy="34" r="3.4" fill="#FCE096" stroke="none" class="gem-pulse"/>
+      </g>
+    </g>
+    <g id="crest-crane">
+      <use href="#bezel-cw"/>
+      <g fill="#E3B341" fill-opacity="0.16" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 56 L22 36 L44 64 Z" stroke-width="1.65"/>
+        <path d="M60 56 L98 36 L76 64 Z" stroke-width="1.65"/>
+        <path d="M44 64 L60 46 L76 64 L60 86 Z" fill="#4BA3E3" fill-opacity="0.16" stroke-width="1.75"/>
+        <path d="M60 46 L52 24 L43 29" fill="none" stroke-width="1.45"/>
+        <path d="M60 86 L68 100" fill="none" stroke-width="1.25"/>
+        <line x1="22" y1="36" x2="60" y2="66" fill="none" stroke-width="0.75" opacity="0.72"/>
+        <line x1="98" y1="36" x2="60" y2="66" fill="none" stroke-width="0.75" opacity="0.72"/>
+        <circle cx="60" cy="60" r="2.8" fill="#FCE096" stroke="none" class="gem-pulse"/>
+      </g>
+    </g>
+    <g id="crest-astrolabe">
+      <use href="#bezel-ccw"/>
+      <g fill="none" stroke="url(#foil)" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="33" y="33" width="54" height="54" fill="#5CB4F2" fill-opacity="0.16" stroke-width="1.7"/>
+        <rect x="33" y="33" width="54" height="54" transform="rotate(45 60 60)" fill="#E3B341" fill-opacity="0.16" stroke-width="1.7"/>
+        <circle cx="60" cy="60" r="19" stroke-width="1.1"/>
+        <path d="M60 44 L63 57 L76 60 L63 63 L60 76 L57 63 L44 60 L57 57 Z" fill="#FCE096" fill-opacity="0.35" stroke-width="0.9"/>
+        <circle cx="60" cy="60" r="3.4" fill="#FCE096" stroke="none" class="gem-pulse"/>
       </g>
     </g>
   </defs>
 
   <g mask="url(#edgeFeatherH)">
     <g mask="url(#edgeFeatherV)">
-      <g opacity="0.08">
-        <circle cx="118" cy="145" r="140" fill="url(#haloLeft)" class="breathe"/>
-        <circle cx="1382" cy="145" r="140" fill="url(#haloRight)" class="breathe-slow"/>
-        <circle cx="118" cy="890" r="140" fill="url(#haloMain)" class="breathe-slow"/>
-        <circle cx="1382" cy="890" r="140" fill="url(#haloMain)" class="breathe"/>
+      <!-- Atmospheric 6-Point Wing Glows (strictly outside central reading column) -->
+      <g opacity="0.11">
+        <circle cx="116" cy="148" r="138" fill="url(#haloLeft)" class="breathe"/>
+        <circle cx="1384" cy="148" r="138" fill="url(#haloRight)" class="breathe-slow"/>
+        <circle cx="110" cy="525" r="120" fill="url(#haloMain)" class="breathe-slow"/>
+        <circle cx="1390" cy="525" r="120" fill="url(#haloMain)" class="breathe"/>
+        <circle cx="116" cy="895" r="138" fill="url(#haloMain)" class="breathe"/>
+        <circle cx="1384" cy="895" r="138" fill="url(#haloLeft)" class="breathe-slow"/>
       </g>
-      <g class="chat-side-orbit shimmer" fill="none" stroke-linecap="round" opacity="0.24">
-        <path d="M118 228 C100 410, 100 640, 118 812" stroke="url(#orbitV)" stroke-width="0.75" stroke-dasharray="1.8 7.5"/>
-        <path d="M1382 228 C1400 410, 1400 640, 1382 812" stroke="url(#orbitV)" stroke-width="0.75" stroke-dasharray="1.8 7.5"/>
-        <g transform="translate(88, 258) scale(0.62)" opacity="0.85"><use href="#cloud-geo"/></g>
-        <g transform="translate(1412, 258) scale(-0.62, 0.62)" opacity="0.85"><use href="#cloud-geo"/></g>
-        <g transform="translate(88, 772) scale(0.62)" opacity="0.85"><use href="#cloud-geo"/></g>
-        <g transform="translate(1412, 772) scale(-0.62, 0.62)" opacity="0.85"><use href="#cloud-geo"/></g>
-        <g transform="translate(106, 525) scale(0.75)" class="breathe"><use href="#astro-cross"/></g>
-        <g transform="translate(1394, 525) scale(0.75)" class="breathe-slow"><use href="#astro-cross"/></g>
+
+      <!-- Dual Flowing Gold-Thread Constellation Ribbons & Cloud Knots -->
+      <g class="chat-side-orbit" fill="none" stroke-linecap="round" opacity="0.34">
+        <!-- Left double braided celestial flow -->
+        <path d="M114 218 C82 330, 82 405, 110 468 M110 582 C82 645, 82 720, 114 832" stroke="url(#orbitV)" stroke-width="1.05" stroke-dasharray="5 8" class="orbit-flow"/>
+        <path d="M126 226 C148 335, 148 405, 122 468 M122 582 C148 645, 148 715, 126 824" stroke="url(#orbitV)" stroke-width="0.65" stroke-dasharray="2 7" class="orbit-flow-rev" opacity="0.72"/>
+        <!-- Right double braided celestial flow -->
+        <path d="M1386 218 C1418 330, 1418 405, 1390 468 M1390 582 C1418 645, 1418 720, 1386 832" stroke="url(#orbitV)" stroke-width="1.05" stroke-dasharray="5 8" class="orbit-flow"/>
+        <path d="M1374 226 C1352 335, 1352 405, 1378 468 M1378 582 C1352 645, 1352 715, 1374 824" stroke="url(#orbitV)" stroke-width="0.65" stroke-dasharray="2 7" class="orbit-flow-rev" opacity="0.72"/>
+        <!-- Symmetric Geometric Cloud Knots & Astrolabe Waypoints -->
+        <g transform="translate(86, 286) scale(0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
+        <g transform="translate(1414, 286) scale(-0.66, 0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
+        <g transform="translate(86, 738) scale(0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
+        <g transform="translate(1414, 738) scale(-0.66, 0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
+        <g transform="translate(114, 380) scale(0.76)" class="breathe"><use href="#astro-cross"/></g>
+        <g transform="translate(1386, 380) scale(0.76)" class="breathe-slow"><use href="#astro-cross"/></g>
+        <g transform="translate(114, 670) scale(0.76)" class="breathe-slow"><use href="#astro-cross"/></g>
+        <g transform="translate(1386, 670) scale(0.76)" class="breathe"><use href="#astro-cross"/></g>
       </g>
-      <g class="chat-side-crest" opacity="0.42">
-        <g transform="translate(72, 82) scale(0.78)"><g class="float-a"><use href="#crest-nazar"/></g></g>
-        <g transform="translate(1334, 82) scale(0.78)"><g class="float-b"><use href="#crest-ankh"/></g></g>
-        <g transform="translate(72, 838) scale(0.80)"><g class="float-c"><use href="#crest-astrolabe"/></g></g>
-        <g transform="translate(1334, 838) scale(0.80)"><g class="float-a"><use href="#crest-lotus"/></g></g>
+
+      <!-- 6 Culturally Distinct Kinetic Crests (3 Left Wing + 3 Right Wing) -->
+      <g class="chat-side-crest" opacity="0.58">
+        <!-- Left Wing: Top, Mid Waist, Bottom -->
+        <g transform="translate(66, 94) scale(0.86)"><g class="float-a"><use href="#crest-nazar"/></g></g>
+        <g transform="translate(68, 476) scale(0.78)"><g class="float-b"><use href="#crest-crane"/></g></g>
+        <g transform="translate(66, 840) scale(0.86)"><g class="float-c"><use href="#crest-hannu"/></g></g>
+        <!-- Right Wing: Top, Mid Waist, Bottom -->
+        <g transform="translate(1331, 94) scale(0.86)"><g class="float-b"><use href="#crest-ankh"/></g></g>
+        <g transform="translate(1338, 476) scale(0.78)"><g class="float-c"><use href="#crest-astrolabe"/></g></g>
+        <g transform="translate(1331, 840) scale(0.86)"><g class="float-a"><use href="#crest-lotus"/></g></g>
       </g>
-      <g class="chat-side-crest" opacity="0.48">
-        <g transform="translate(174, 108) scale(0.54)" class="star-a"><use href="#star4"/></g>
-        <g transform="translate(1326, 108) scale(0.54)" class="star-b"><use href="#star4"/></g>
-        <g transform="translate(174, 932) scale(0.54)" class="star-c"><use href="#star4"/></g>
-        <g transform="translate(1326, 932) scale(0.54)" class="star-a"><use href="#star4"/></g>
-        <circle cx="148" cy="378" r="1.4" fill="#F7D782" class="star-b"/>
-        <circle cx="1352" cy="378" r="1.4" fill="#F7D782" class="star-a"/>
-        <circle cx="148" cy="672" r="1.4" fill="#E3B341" class="star-c"/>
-        <circle cx="1352" cy="672" r="1.4" fill="#E3B341" class="star-b"/>
+
+      <!-- Twinkling 4-Point Polaris Micro-Stars & Rising Gold Dust Along Both Wings -->
+      <g class="chat-side-crest" opacity="0.72">
+        <g transform="translate(182, 114) scale(0.68)" class="star-a"><use href="#star4"/></g>
+        <g transform="translate(1318, 114) scale(0.68)" class="star-b"><use href="#star4"/></g>
+        <g transform="translate(178, 476) scale(0.58)" class="star-c"><use href="#star4"/></g>
+        <g transform="translate(1322, 476) scale(0.58)" class="star-a"><use href="#star4"/></g>
+        <g transform="translate(182, 926) scale(0.68)" class="star-b"><use href="#star4"/></g>
+        <g transform="translate(1318, 926) scale(0.68)" class="star-c"><use href="#star4"/></g>
+        <circle cx="152" cy="242" r="1.9" fill="#FCE096" class="dust-a"/>
+        <circle cx="1348" cy="242" r="1.9" fill="#FCE096" class="dust-b"/>
+        <circle cx="72" cy="348" r="1.6" fill="#4BA3E3" class="dust-c"/>
+        <circle cx="1428" cy="348" r="1.6" fill="#5CB4F2" class="dust-a"/>
+        <circle cx="164" cy="596" r="1.8" fill="#4CC99A" class="dust-b"/>
+        <circle cx="1336" cy="596" r="1.8" fill="#E3B341" class="dust-c"/>
+        <circle cx="74" cy="706" r="1.6" fill="#FCE096" class="dust-a"/>
+        <circle cx="1426" cy="706" r="1.6" fill="#4BA3E3" class="dust-b"/>
+        <circle cx="152" cy="810" r="1.8" fill="#FCE096" class="dust-c"/>
+        <circle cx="1348" cy="810" r="1.8" fill="#5CB4F2" class="dust-a"/>
       </g>
     </g>
   </g>

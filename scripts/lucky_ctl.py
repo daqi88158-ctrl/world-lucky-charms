@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""World Lucky Charms (v2.2.0) — Deterministic Plugin Control & Validation CLI.
+"""World Lucky Charms (v2.3.0) — Deterministic Plugin Control & Validation CLI.
 
 Zero external dependencies (Python 3 stdlib only).
 Subcommands:
@@ -9,6 +9,7 @@ Subcommands:
   export-cli [--theme ID] [--apply-adaptive] Export native JSON themes to Antigravity CLI (& optional adaptive mode)
   draw [--date|--random|--country|--list] [--pretty] Draw or list cultural lucky charms from 28-country database
   palette [--theme ID] [--format FMT]     Audit full UI & 18-token syntax WCAG contrast ratios
+  adaptive [--dark ID] [--light ID]       Generate follow-system dark/light pair sharing one preset label
   validate                                Run strict 0-error/0-warning theme, SVG, CLI bundle & manifest audit
 """
 
@@ -42,6 +43,11 @@ THEME_ASSET_PREFIX = {
     "aegean-nazar": "aegean",
     "nordic-mist": "nordic",
 }
+
+ADAPTIVE_LABEL = "寰宇纳福 · 日夜自适应"
+ADAPTIVE_IDS = {"dark": "lucky-auto-dark", "light": "lucky-auto-light"}
+ADAPTIVE_DEFAULT_SOURCES = {"dark": "gilded-midnight", "light": "auspicious-ivory"}
+ADAPTIVE_SOURCE_RE = re.compile(r"source=([a-z0-9-]+)")
 
 THEME_ORDER = (
     "gilded-midnight",
@@ -318,6 +324,59 @@ def build_cli_theme_dict(data: dict) -> dict:
     }
 
 
+def build_adaptive_theme(source_id: str, mode: str) -> tuple[dict, str]:
+    """Derive a follow-system theme that shares ADAPTIVE_LABEL across dark/light modes."""
+    src, _ = load_theme(source_id)
+    if src["mode"].lower() != mode:
+        raise SystemExit(f"Adaptive {mode} source '{source_id}' must be a {mode} theme (got mode={src['mode']}).")
+    data = {
+        "id": ADAPTIVE_IDS[mode],
+        "label": ADAPTIVE_LABEL,
+        "mode": mode,
+        "seeds": src["seeds"],
+        "syntax": src["syntax"],
+        "wallpapers": src.get("wallpapers", {}),
+    }
+    header = f"// World Lucky Charms — 日夜自适应 ({mode}) · source={source_id} · 由 lucky_ctl.py adaptive 自动生成，请勿手改"
+    return data, header
+
+
+def current_adaptive_sources() -> dict[str, str]:
+    sources = dict(ADAPTIVE_DEFAULT_SOURCES)
+    for mode, aid in ADAPTIVE_IDS.items():
+        path = THEMES_DIR / f"{aid}.json"
+        if path.is_file():
+            m = ADAPTIVE_SOURCE_RE.search(extract_header_comment(path.read_text(encoding="utf-8")))
+            if m and m.group(1) in THEME_ASSET_PREFIX:
+                sources[mode] = m.group(1)
+    return sources
+
+
+def sync_adaptive(dark: str | None = None, light: str | None = None) -> dict[str, str]:
+    sources = current_adaptive_sources()
+    if dark:
+        sources["dark"] = dark
+    if light:
+        sources["light"] = light
+    for mode, sid in sources.items():
+        if sid not in THEME_ASSET_PREFIX:
+            raise SystemExit(f"Unknown adaptive {mode} source '{sid}'.")
+    staged = []
+    for mode, sid in sources.items():
+        data, header = build_adaptive_theme(sid, mode)
+        staged.append((THEMES_DIR / f"{ADAPTIVE_IDS[mode]}.json", format_theme_json(data, header)))
+    for path, payload in staged:
+        atomic_write_text(path, payload)
+    return sources
+
+
+def cmd_adaptive(args: argparse.Namespace) -> int:
+    sources = sync_adaptive(args.dark, args.light)
+    print(f"[OK] 「{ADAPTIVE_LABEL}」: dark={sources['dark']} | light={sources['light']}")
+    print("     在 Settings > Appearance 把外观模式设为跟随系统(System)，Preset 选「" + ADAPTIVE_LABEL + "」即可随系统亮暗自动切换。")
+    return 0
+
+
 def cmd_status(_args: argparse.Namespace) -> int:
     print(f"{'Theme ID':<18} {'Mode':<6} {'Home Op':<8} {'Chat Op':<8} {'Motion':<7} {'CLI':<5} {'Card':<8} {'Body AAA':<9} {'Min AA'}")
     print("-" * 92)
@@ -341,6 +400,9 @@ def cmd_status(_args: argparse.Namespace) -> int:
             f"{tid:<18} {data['mode']:<6} {h_op:<8} {c_op:<8} {motion:<7} {cli_synced:<5} "
             f"{data['seeds']['card']:<8} {body_cr:>5.2f}:1   {min_cr:>4.2f}:1"
         )
+    src = current_adaptive_sources()
+    print("-" * 92)
+    print(f"Adaptive 「{ADAPTIVE_LABEL}」: dark={src['dark']} | light={src['light']}")
     return 0
 
 
@@ -376,6 +438,7 @@ def cmd_opacity(args: argparse.Namespace) -> int:
     for tid, payload, wp_keys in staged:
         atomic_write_text(THEMES_DIR / f"{tid}.json", payload)
         print(f"[OK] {tid}: preset={args.preset} -> wallpapers={wp_keys}")
+    sync_adaptive()
     return 0
 
 
@@ -859,8 +922,24 @@ def cmd_validate(_args: argparse.Namespace) -> int:
         for doc_svg in sorted(DOCS_DIR.glob("*.svg")):
             validate_svg_file(doc_svg, errors, require_wallpaper_hooks=False)
 
+    adaptive_values = set(ADAPTIVE_IDS.values())
+    adaptive_sources = current_adaptive_sources()
+    for mode, aid in ADAPTIVE_IDS.items():
+        if aid not in parsed_themes:
+            errors.append(f"missing adaptive theme themes/{aid}.json (run: lucky_ctl.py adaptive)")
+            continue
+        try:
+            expected, _ = build_adaptive_theme(adaptive_sources[mode], mode)
+        except SystemExit as exc:
+            errors.append(str(exc))
+            continue
+        if parsed_themes[aid] != expected:
+            errors.append(f"themes/{aid}.json out of sync with {adaptive_sources[mode]} (run: lucky_ctl.py adaptive)")
+
     if BUNDLED_CLI_DIR.is_dir():
         for tid, tdata in sorted(parsed_themes.items()):
+            if tid in adaptive_values:
+                continue
             bundled_file = BUNDLED_CLI_DIR / f"world-lucky-{tid}.json"
             if not bundled_file.is_file():
                 errors.append(f"docs/cli-themes missing world-lucky-{tid}.json")
@@ -938,6 +1017,10 @@ def main() -> int:
     p_pal.add_argument("--theme", default="all")
     p_pal.add_argument("--format", choices=["table", "markdown", "json"], default="table")
 
+    p_ad = sub.add_parser("adaptive", help="Generate follow-system dark/light pair sharing one preset label")
+    p_ad.add_argument("--dark", default=None, help="Dark source theme ID (default gilded-midnight)")
+    p_ad.add_argument("--light", default=None, help="Light source theme ID (default auspicious-ivory)")
+
     sub.add_parser("validate")
 
     args = parser.parse_args()
@@ -948,6 +1031,7 @@ def main() -> int:
         "export-cli": cmd_export_cli,
         "draw": cmd_draw,
         "palette": cmd_palette,
+        "adaptive": cmd_adaptive,
         "validate": cmd_validate,
     }[args.cmd](args)
 

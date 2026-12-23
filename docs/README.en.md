@@ -4,7 +4,7 @@
 
 <br />
 
-[![Release](https://img.shields.io/badge/Release-v2.2.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
+[![Release](https://img.shields.io/badge/Release-v2.3.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
 [![CI](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml/badge.svg)](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml)
 [![Antigravity](https://img.shields.io/badge/Antigravity-Strict_Validated-3FC18A?style=flat-square&labelColor=121723)](https://antigravity.google/docs/plugins)
 [![WCAG](https://img.shields.io/badge/WCAG_2.1-AAA_≥11.49:1_%7C_AA_≥4.72:1-4BA3E3?style=flat-square&labelColor=121723)](./PALETTE_SPEC.md)
@@ -44,7 +44,11 @@ agy plugin install https://github.com/daqi88158-ctrl/world-lucky-charms
 
 Then open **Antigravity App > Plugins > Installed > World Lucky Charms（寰宇纳福）** and click **Apply** on any theme card, or invoke `/daily-lucky-charm` and `/lucky-theme-tuner` in chat.
 
-### Option 2: Sync Native Adaptive Themes to Antigravity CLI (`agy`)
+### Option 2: Follow-System Dynamic Theme (Desktop)
+
+The plugin ships a paired preset **「寰宇纳福 · 日夜自适应」** (dark = Gilded Midnight, light = Auspicious Ivory). Set **Settings > Appearance** to follow the system and pick this preset; it switches automatically with your OS. Re-pair with `python scripts/lucky_ctl.py adaptive --dark emerald-clover --light nordic-mist`.
+
+### Option 3: Sync Native Adaptive Themes to Antigravity CLI (`agy`)
 
 Export all 5 themes to `~/.gemini/antigravity-cli/themes/` and non-destructively enable `adaptive` dark/light switching in `~/.gemini/antigravity-cli/settings.json`:
 
@@ -60,7 +64,7 @@ python "$env:USERPROFILE\.gemini\config\plugins\world-lucky-charms\scripts\lucky
 
 > **Terminal-only user?** Pre-built standalone CLI theme files are also bundled directly under [`docs/cli-themes/`](./cli-themes/). Drop them into `~/.gemini/antigravity-cli/themes/` and run `/theme` inside `agy`.
 
-### Option 3: Manual Git Clone
+### Option 4: Manual Git Clone
 
 ```bash
 # macOS / Linux

@@ -55,7 +55,7 @@ class LuckyCtlRegressionTests(unittest.TestCase):
     def test_02_validate_passes_with_zero_errors_and_warnings(self) -> None:
         proc = run_cli("validate")
         self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
-        self.assertIn("Themes: 5 | Charms: 28 | Errors: 0 | Warnings: 0", proc.stdout)
+        self.assertIn("Themes: 7 | Charms: 28 | Errors: 0 | Warnings: 0", proc.stdout)
 
     def test_03_all_5_themes_meet_wcag_aaa_body_and_aa_tokens(self) -> None:
         for tid in lucky_ctl.THEME_ORDER:
@@ -164,6 +164,32 @@ class LuckyCtlRegressionTests(unittest.TestCase):
             self.assertEqual(run_sb("motion", "off", "--theme", "gilded-midnight").returncode, 0)
             self.assertEqual(run_sb("motion", "on", "--theme", "gilded-midnight").returncode, 0)
             self.assertEqual(run_sb("opacity", "standard", "--theme", "gilded-midnight").returncode, 0)
+            val = run_sb("validate")
+            self.assertEqual(val.returncode, 0, msg=val.stdout + val.stderr)
+
+    def test_10_adaptive_pair_shares_label_and_tracks_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sandbox = Path(tmp) / "plugin"
+            shutil.copytree(REPO_ROOT, sandbox, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+            sb_ctl = sandbox / "scripts" / "lucky_ctl.py"
+            env = os.environ.copy()
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+            def run_sb(*a: str) -> subprocess.CompletedProcess[str]:
+                return subprocess.run([sys.executable, "-B", str(sb_ctl), *a], cwd=str(sandbox), env=env,
+                                      capture_output=True, text=True, encoding="utf-8")
+
+            self.assertEqual(run_sb("adaptive", "--dark", "emerald-clover", "--light", "nordic-mist").returncode, 0)
+            dark = json.loads(lucky_ctl.strip_jsonc((sandbox / "themes" / "lucky-auto-dark.json").read_text(encoding="utf-8")))
+            light = json.loads(lucky_ctl.strip_jsonc((sandbox / "themes" / "lucky-auto-light.json").read_text(encoding="utf-8")))
+            self.assertEqual(dark["label"], light["label"])
+            self.assertEqual((dark["mode"], light["mode"]), ("dark", "light"))
+            self.assertEqual(dark["seeds"]["background"], "#0F1A17")
+            # Opacity change must keep the adaptive pair in sync with its remembered sources
+            self.assertEqual(run_sb("opacity", "subtle", "--theme", "emerald-clover").returncode, 0)
+            dark2 = json.loads(lucky_ctl.strip_jsonc((sandbox / "themes" / "lucky-auto-dark.json").read_text(encoding="utf-8")))
+            self.assertEqual(dark2["wallpapers"]["chat"]["opacity"], 0.45)
+            self.assertNotEqual(run_sb("adaptive", "--dark", "nordic-mist").returncode, 0)
             val = run_sb("validate")
             self.assertEqual(val.returncode, 0, msg=val.stdout + val.stderr)
 

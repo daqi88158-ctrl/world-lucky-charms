@@ -1,7 +1,7 @@
 ---
 name: lucky-theme-tuner
 description: >-
-  专属调优已安装的 World Lucky Charms（寰宇纳福）5 套主题插件：通过 lucky_ctl.py 查看主题体检、切换壁纸透明度预设（浓/标准/极淡/Chat纯色/全关）、开关 SVG 动效、导出 WCAG 对比度审计矩阵及同步配色到 Antigravity CLI 终端。不适用：从零新建或开发其他第三方 UI 主题插件（走内置 theme 技能）或抽取每日文化签（走 daily-lucky-charm）。
+  专属调优已安装的 World Lucky Charms（寰宇纳福）5 套主题插件：通过 lucky_ctl.py 查看主题体检、设置跟随系统日夜自动切换的动态主题、切换壁纸透明度预设（浓/标准/极淡/Chat纯色/全关）、开关 SVG 动效、导出 WCAG 对比度审计矩阵及同步配色到 Antigravity CLI 终端。不适用：从零新建或开发其他第三方 UI 主题插件（走内置 theme 技能）或抽取每日文化签（走 daily-lucky-charm）。
 ---
 
 # lucky-theme-tuner（寰宇纳福主题专项调优技能）
@@ -17,7 +17,7 @@ description: >-
 
 - **触发条件**：用户调用 `/lucky-theme-tuner`，或要求调节寰宇纳福主题壁纸浓淡/纯色免打扰、开关壁纸 SVG 动效、检查 5 套主题 WCAG 对比度、按工作场景推荐寰宇纳福预设、或把寰宇纳福主题导出到 `agy` CLI。
 - **拒触发条件**：开发全新独立主题插件；修改业务网页前端 CSS。
-- **输入（Input）**：目标子命令（`status` / `opacity` / `motion` / `export-cli` / `palette` / `validate`）、目标主题 ID（或 `all`）及预设参数。
+- **输入（Input）**：目标子命令（`status` / `opacity` / `motion` / `export-cli` / `palette` / `adaptive` / `validate`）、目标主题 ID（或 `all`）及预设参数。
 - **输出（Output）**：`lucky_ctl.py` 执行结果 + `validate`（0 Error / 0 Warning）自检回执 + 桌面端/CLI 刷新生效指引。
 
 ## 3. 核心工作流（Workflow）
@@ -40,6 +40,9 @@ description: >-
 
    # 5. 输出完整 UI + 18 项语法高亮 WCAG 对比度审计表
    python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" palette --theme <id|all> --format markdown
+
+   # 6. 动态主题：生成同名「寰宇纳福 · 日夜自适应」暗/亮主题对（随后引导用户 Settings > Appearance 选跟随系统 + 该 Preset）
+   python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" adaptive --dark <dark-id> --light <light-id>
    ```
 3. **变更后必跑自检与刷新提示**：
    - 凡执行过修改类子命令（`opacity` / `motion` / `export-cli`），必须紧接着跑：`python "<PLUGIN_ROOT>\scripts\lucky_ctl.py" validate`；

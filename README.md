@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/hero-banner.svg" alt="World Lucky Charms（寰宇纳福）v2.2.0" width="100%" />
+<img src="docs/hero-banner.svg" alt="World Lucky Charms（寰宇纳福）v2.3.0" width="100%" />
 
 <br />
 
-[![Release](https://img.shields.io/badge/Release-v2.2.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
+[![Release](https://img.shields.io/badge/Release-v2.3.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
 [![CI](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml/badge.svg)](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml)
 [![Antigravity](https://img.shields.io/badge/Antigravity-Strict_Validated-3FC18A?style=flat-square&labelColor=121723)](https://antigravity.google/docs/plugins)
 [![WCAG](https://img.shields.io/badge/WCAG_2.1-AAA_≥11.49:1_%7C_AA_≥4.72:1-4BA3E3?style=flat-square&labelColor=121723)](docs/PALETTE_SPEC.md)
@@ -46,7 +46,15 @@ agy plugin install https://github.com/daqi88158-ctrl/world-lucky-charms
 1. 在 **Antigravity App** 打开 **Plugins > Installed > World Lucky Charms（寰宇纳福）**，点击任意主题卡片的 **Apply** 即可切换界面配色与动态壁纸。
 2. 在对话框中直接点击插件详情页的 **3 个快捷入口胶囊**，或输入 `/daily-lucky-charm`、`/lucky-theme-tuner` 触发内置技能。
 
-### 方式二：一键打通 Antigravity CLI 终端日夜自适应配色
+### 方式二：桌面端跟随系统日夜自动切换（动态主题）
+
+插件内置一组同名主题 **「寰宇纳福 · 日夜自适应」**（暗色 = 星夜鎏金，亮色 = 宣纸朱金）。在 **Settings > Appearance** 把外观模式设为跟随系统，再在 Preset 中选它，系统亮暗切换时界面与壁纸自动跟着换。想换搭配：
+
+```bash
+python scripts/lucky_ctl.py adaptive --dark emerald-clover --light nordic-mist
+```
+
+### 方式三：一键打通 Antigravity CLI 终端日夜自适应配色
 
 无需手动改配置，运行内置脚本即可把 5 套原生 CLI 主题导出至 `~/.gemini/antigravity-cli/themes/`，并无损合并开启 CLI 的 `adaptive` 日夜自动切换（默认夜间「星夜鎏金」、日间「宣纸朱金」）：
 
@@ -62,7 +70,7 @@ python "$env:USERPROFILE\.gemini\config\plugins\world-lucky-charms\scripts\lucky
 
 > **仅使用终端、不装完整插件？** 仓库已在 [`docs/cli-themes/`](docs/cli-themes/) 内预置了 5 套开箱即用的原生 Antigravity CLI 主题 JSON 文件，直接拷入 `~/.gemini/antigravity-cli/themes/` 后在 `agy` 内输入 `/theme` 即可选用。
 
-### 方式三：手动 Git 克隆安装（全局或单项目工作区）
+### 方式四：手动 Git 克隆安装（全局或单项目工作区）
 
 ```bash
 # macOS / Linux 全局安装

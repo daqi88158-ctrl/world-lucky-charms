@@ -16,9 +16,7 @@
     .star-b { animation: driftStarB 24s ease-in-out infinite; animation-delay: -8s; }
     .star-c { animation: driftStarA 28s ease-in-out infinite; animation-delay: -14s; }
     /* Fluid pane-width choreography across split, side-panel, and ultrawide panes */
-    .chat-compact-crest { display: none; }
     @media (max-width: 1020px) {
-      .chat-compact-crest { display: inline !important; }
       .chat-side-orbit { display: none !important; }
       .chat-side-crest { display: none !important; }
     }
@@ -27,7 +25,6 @@
       .chat-side-orbit { display: none !important; }
     }
     @media (max-width: 480px) {
-      .chat-compact-crest { display: none !important; }
       .chat-side-crest { display: none !important; }
     }
     /* LUCKY-ANIM-HOOK */
@@ -142,7 +139,7 @@
       <rect x="0" y="0" width="100%" height="100%" fill="none"/>
 
       <!-- 4-corner atmospheric glows -->
-      <g opacity="0.24">
+      <g opacity="0.08">
         <svg x="0" y="0" width="240" height="240" viewBox="0 0 240 240"><circle cx="88" cy="96" r="115" fill="url(#haloLeft)" class="breathe"/></svg>
         <svg x="100%" y="0" width="1" height="1" overflow="visible">
           <svg x="-240" y="0" width="240" height="240" viewBox="0 0 240 240"><circle cx="152" cy="96" r="115" fill="url(#haloRight)" class="breathe-slow"/></svg>
@@ -156,7 +153,7 @@
       </g>
 
       <!-- Left and Right vertical margin constellation threads -->
-      <g class="chat-side-orbit shimmer" fill="none" stroke-linecap="round" opacity="0.42">
+      <g class="chat-side-orbit shimmer" fill="none" stroke-linecap="round" opacity="0.24">
         <line x1="68" y1="168" x2="68" y2="82%" stroke="url(#orbitV)" stroke-width="0.85" stroke-dasharray="1.8 7.5"/>
         <svg x="100%" y="0" width="1" height="100%" overflow="visible">
           <line x1="-68" y1="168" x2="-68" y2="82%" stroke="url(#orbitV)" stroke-width="0.85" stroke-dasharray="1.8 7.5"/>
@@ -174,7 +171,7 @@
       </g>
 
       <!-- 4 Culturally Distinct Corner Crests -->
-      <g class="chat-side-crest" opacity="0.78">
+      <g class="chat-side-crest" opacity="0.42">
         <svg x="20" y="34" width="96" height="96" viewBox="0 0 120 120">
           <g class="float-a"><use href="#crest-panchang"/></g>
         </svg>
@@ -195,22 +192,8 @@
         </svg>
       </g>
 
-      <!-- Compact 52px corner crests for narrow panes (side panel open / split view) -->
-      <g class="chat-compact-crest" opacity="0.7">
-        <svg x="6" y="8" width="40" height="40" viewBox="0 0 120 120"><g class="float-a"><use href="#crest-panchang"/></g></svg>
-        <svg x="100%" y="8" width="1" height="1" overflow="visible">
-          <svg x="-46" y="0" width="40" height="40" viewBox="0 0 120 120"><g class="float-b"><use href="#crest-nazar"/></g></svg>
-        </svg>
-        <svg x="6" y="100%" width="1" height="1" overflow="visible">
-          <svg x="0" y="-48" width="40" height="40" viewBox="0 0 120 120"><g class="float-c"><use href="#crest-clover"/></g></svg>
-        </svg>
-        <svg x="100%" y="100%" width="1" height="1" overflow="visible">
-          <svg x="-46" y="-48" width="40" height="40" viewBox="0 0 120 120"><g class="float-a"><use href="#crest-lotus"/></g></svg>
-        </svg>
-      </g>
-
       <!-- Corner drifting Polaris micro-stars -->
-      <g class="chat-side-crest" opacity="0.78">
+      <g class="chat-side-crest" opacity="0.48">
         <svg x="116" y="42" width="16" height="16" viewBox="-10 -10 20 20"><g class="star-a"><use href="#star4"/></g></svg>
         <svg x="100%" y="42" width="1" height="1" overflow="visible">
           <svg x="-132" y="0" width="16" height="16" viewBox="-10 -10 20 20"><g class="star-b"><use href="#star4"/></g></svg>

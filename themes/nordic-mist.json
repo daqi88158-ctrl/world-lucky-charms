@@ -52,7 +52,7 @@
     "chat": {
       "src": "assets/nordic-chat.svg",
       "rendering": "auto",
-      "opacity": 0.9
+      "opacity": 1
     }
   }
 }

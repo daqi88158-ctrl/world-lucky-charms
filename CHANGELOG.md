@@ -3,6 +3,11 @@
 All notable changes to **World Lucky Charms（寰宇纳福）** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/lang/zh-CN/).
 
+## [2.3.1] - 2026-12-24
+
+### Changed
+- **Editorial GitHub Showcase & Release Parity**: Replaced the legacy SVG spec banners (`docs/hero-banner.svg`, `docs/themes-showcase.svg`) with the studio hero cover (`docs/hero-editorial.png`), real-rendered looping astrolabe motion preview (`docs/preview-kinetic.gif`), 5 2x Retina theme shots (`docs/shot-*.png`), and streamlined bilingual READMEs so release archives match the upgraded storefront.
+
 ## [2.3.0] - 2026-12-23
 
 ### Added

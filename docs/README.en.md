@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="./hero-editorial.png" alt="World Lucky Charms v2.3.0" width="100%" />
+<img src="./hero-editorial.png" alt="World Lucky Charms v2.3.1" width="100%" />
 
 <br />
 
-[![Release](https://img.shields.io/badge/Release-v2.3.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
+[![Release](https://img.shields.io/badge/Release-v2.3.1-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
 [![CI](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml/badge.svg)](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3FC18A?style=flat-square&labelColor=121723)](../LICENSE)
 

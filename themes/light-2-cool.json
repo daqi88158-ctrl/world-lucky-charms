@@ -1,5 +1,5 @@
 {
-  // World Lucky Charms v2.4.0 — 极光冷白 (Nordic Mist)
+  // World Lucky Charms v2.5.0 — 极光冷白 (Nordic Mist)
   "id": "light-2-cool",
   "label": "极光冷白",
   "mode": "light",
@@ -12,7 +12,7 @@
     "sidebar": "#F2F6FA",
     "card": "#FFFFFF",
     "homeGlow": "#4BA3E316",
-    "border": "#1D5B8C0D",
+    "border": "#1D5B8C1F",
     "cardBorder": "#1D5B8C30",
     "link": "#18598A",
     "success": "#1C6B54",

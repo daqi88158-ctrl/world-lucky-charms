@@ -1,5 +1,5 @@
 {
-  // World Lucky Charms v2.4.0 — 翡翠墨绿 (Emerald Clover)
+  // World Lucky Charms v2.5.0 — 翡翠墨绿 (Emerald Clover)
   "id": "dark-2-green",
   "label": "翡翠墨绿",
   "mode": "dark",
@@ -12,10 +12,10 @@
     "sidebar": "#0F1A17",
     "card": "#162621",
     "homeGlow": "#3FC18A22",
-    "border": "#D9B86C0D",
+    "border": "#D9B86C1C",
     "cardBorder": "#D9B86C36",
     "link": "#56B8D4",
-    "success": "#3FC18A",
+    "success": "#63DFAB",
     "warning": "#D9B86C",
     "error": "#EC7364",
     "sidebarStrong": "#0C1512",

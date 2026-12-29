@@ -3,6 +3,16 @@
 All notable changes to **World Lucky Charms（寰宇纳福）** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/lang/zh-CN/).
 
+## [2.5.0] - 2026-12-30
+
+### Changed
+- **100% GPU-Composited Zero-Repaint SVG Engine**: Eliminated all offscreen `<mask>` luminance buffers (`masks=0`), all CPU-repainted `stroke-dashoffset` animations (`non-GPU=0`), and all `transform-box: fill-box` layout queries across all 10 wallpapers; collapsed radial tick lines into compact `<path>` primitives (~20% smaller SVGs, ~26% fewer DOM nodes) and completed all 10 distinct civilization crests symmetrically on Home (`0` unused `<defs>`).
+- **Zero Semantic Token Collisions & Calibrated Hairlines**: Separated `primary` from `codeForeground`, `warning`, `success`, and `error` across all 5 themes while preserving WCAG AAA body (`>=11.49:1`) and AA floor (`>=4.72:1`); calibrated sidebar `border` hairlines from near-invisible (`1.03:1`) to architectural `1.14:1–1.23:1`.
+
+### Added
+- **Interactive 60fps Theme Studio (`lucky_ctl.py studio --open`)**: Zero-dependency single-file HTML workbench (`docs/studio.html`) with live switching across 5 themes × 3 views (Home / Chat / WCAG Palette) × 4 viewports (1440 / 1280 / 1024 / 390) × 4 scenes and one-click CLI command copy.
+- **OS Reduced-Motion Auto-Detection**: `status` diagnoses Windows system reduced-motion state in `<1ms`, and `scene cinema` intelligently preserves wallpaper motion when Windows system animations are disabled; `validate` adds GPU-only SVG & semantic-collision gates plus `--strict-release`.
+
 ## [2.4.0] - 2026-12-29
 
 ### Changed

@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="./hero-editorial.png" alt="World Lucky Charms v2.4.0" width="100%" />
+<img src="./hero-editorial.png" alt="World Lucky Charms v2.5.0" width="100%" />
 
 <br />
 
-[![Release](https://img.shields.io/badge/Release-v2.4.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
+[![Release](https://img.shields.io/badge/Release-v2.5.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
 [![CI](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml/badge.svg)](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3FC18A?style=flat-square&labelColor=121723)](../LICENSE)
 
@@ -96,6 +96,7 @@ git clone https://github.com/daqi88158-ctrl/world-lucky-charms.git ~/.gemini/con
 
 ```bash
 python scripts/lucky_ctl.py status
+python scripts/lucky_ctl.py studio --open
 python scripts/lucky_ctl.py scene <focus|cinema|night|zen> --theme all
 python scripts/lucky_ctl.py opacity <rich|standard|subtle|chat-off|all-off> --theme all
 python scripts/lucky_ctl.py motion <on|always|off> --theme all

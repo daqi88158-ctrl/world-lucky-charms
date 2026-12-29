@@ -15,9 +15,9 @@
     "removeFg": "#EB6E5C",
     "lineNumFg": "#909AB0",
     "toolFg": "#4DA3E0",
-    "taskFg": "#E5B94C",
+    "taskFg": "#F29D4B",
     "errorFg": "#EB6E5C",
-    "warningFg": "#E5B94C",
+    "warningFg": "#F29D4B",
     "linkFg": "#4DA3E0",
     "mutedFg": "#909AB0",
     "dimFg": "#B0B8C9"

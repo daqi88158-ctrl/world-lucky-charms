@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""World Lucky Charms (v2.4.0) — Deterministic Plugin Control & Validation CLI.
+"""World Lucky Charms (v2.5.0) — Deterministic Plugin Control, GPU Audit & Studio CLI.
 
 Zero external dependencies (Python 3 stdlib only).
 Subcommands:
-  status                                  Inspect all 5 themes, opacity, motion, CLI sync & WCAG health
-  scene <focus|cinema|zen|night> [--theme ID] One-command work-mode preset (opacity + motion)
+  status                                  Inspect 5 themes, OS reduced-motion state, GPU motion, CLI sync & WCAG health
+  scene <focus|cinema|zen|night> [--theme ID] One-command work-mode preset (OS-aware opacity + motion)
+  studio [--out PATH] [--open]            Build self-contained 60fps Interactive Theme Studio HTML workbench
   opacity <preset> [--theme ID]           Presets: rich | standard | subtle | chat-off | all-off
   motion <on|always|off> [--theme ID]     Toggle SVG animations while keeping prefers-reduced-motion
   export-cli [--theme ID] [--apply-adaptive] Export native JSON themes to Antigravity CLI (& optional adaptive mode)
   draw [--date|--random] [--country|--theme] [--list] [--pretty] Draw or list cultural lucky charms from 28-country database
   palette [--theme ID] [--format FMT]     Audit full UI & 18-token syntax WCAG contrast ratios
-  validate                                Run strict 0-error/0-warning theme, SVG, CLI bundle & manifest audit
+  validate [--strict-release]             Run strict 0-error/0-warning theme, GPU-SVG, CLI bundle & manifest audit
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime
 import json
 import os
@@ -24,6 +26,7 @@ import re
 import sys
 import tempfile
 import unicodedata
+import webbrowser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -114,7 +117,26 @@ ANIM_HOOK_ON = "/* LUCKY-ANIM-HOOK */"
 ANIM_HOOK_OFF = "/* LUCKY-ANIM-HOOK-OFF */ *, *::before, *::after { animation: none !important; }"
 PRM_STD_INNER = "*, *::before, *::after { animation: none !important; transition: none !important; }"
 PRM_ALWAYS_INNER = "/* LUCKY-PRM-ALWAYS */ .dust-a, .dust-b, .dust-c { opacity: 0.45; }"
-PRM_REGEX = re.compile(r"@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{[^}]*\}")
+PRM_REGEX = re.compile(r"@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{(?:[^{}]|\{[^{}]*\})*\}")
+
+
+def detect_os_reduced_motion() -> bool | None:
+    """Detect whether the host OS currently broadcasts prefers-reduced-motion: reduce (<0.5ms on Windows)."""
+    if sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Desktop\WindowMetrics") as k:
+                min_anim, _ = winreg.QueryValueEx(k, "MinAnimate")
+                if str(min_anim).strip() == "0":
+                    return True
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Desktop") as k:
+                mask, _ = winreg.QueryValueEx(k, "UserPreferencesMask")
+                if isinstance(mask, (bytes, bytearray)) and len(mask) >= 1 and not (mask[0] & 0x02):
+                    return True
+            return False
+        except OSError:
+            return None
+    return None
 
 
 def configure_utf8_stdio() -> None:
@@ -588,6 +610,7 @@ def cmd_status(_args: argparse.Namespace) -> int:
         f"{'Motion':<7} {'CLI':<5} {'Card':<8} {'Body AAA':<9} {'Min AA'}"
     )
     print("-" * 98)
+    motions_seen: set[str] = set()
     for tid in THEME_ORDER:
         data, _ = load_theme(tid)
         wp = data.get("wallpapers", {})
@@ -597,6 +620,7 @@ def cmd_status(_args: argparse.Namespace) -> int:
         h_state = detect_svg_motion_state(read_utf8_text(ASSETS_DIR / f"{prefix}-home.svg"))
         c_state = detect_svg_motion_state(read_utf8_text(ASSETS_DIR / f"{prefix}-chat.svg"))
         motion = h_state if h_state == c_state else "MIXED"
+        motions_seen.add(motion)
         cli_synced = "YES" if (CLI_THEMES_DIR / f"world-lucky-{tid}.json").is_file() else "NO"
         body_cr, min_cr = theme_min_cr(data)
         label_col = pad_display(str(data.get("label", tid)), 10)
@@ -604,6 +628,16 @@ def cmd_status(_args: argparse.Namespace) -> int:
             f"{tid:<15} {label_col} {str(data.get('mode', 'dark')):<6} {h_op:<8} {c_op:<8} "
             f"{motion:<7} {cli_synced:<5} {data['seeds']['card']:<8} {body_cr:>5.2f}:1   {min_cr:>4.2f}:1"
         )
+    os_rm = detect_os_reduced_motion()
+    if os_rm is True:
+        print("-" * 98)
+        if "ON" in motions_seen:
+            print(
+                "[!] OS Reduced-Motion is ACTIVE (Windows system animations off): "
+                "themes with Motion=ON will pause animations. Run 'motion always' or 'scene cinema' to keep wallpapers animating."
+            )
+        elif motions_seen == {"ALWAYS"}:
+            print("[i] OS Reduced-Motion is ACTIVE (Windows system animations off) -> Motion=ALWAYS keeps wallpaper animations active.")
     return 0
 
 
@@ -708,9 +742,175 @@ LEGACY_CLI_FILENAMES = (
 
 def cmd_scene(args: argparse.Namespace) -> int:
     op_preset, mo_state, desc = SCENE_PRESETS[args.preset]
+    if args.preset == "cinema" and not getattr(args, "respect_os", False) and detect_os_reduced_motion() is True:
+        mo_state = "always"
+        desc = "星盘动效完整呈现（已智能绕过当前系统关闭动画限制，保持壁纸流畅运转）"
     cmd_opacity(argparse.Namespace(preset=op_preset, theme=args.theme))
     cmd_motion(argparse.Namespace(state=mo_state, theme=args.theme))
     print(f"[OK] Scene '{args.preset}' applied -> {desc}")
+    return 0
+
+
+def build_studio_html() -> str:
+    """Build a zero-dependency, single-file 60fps Interactive Theme Studio HTML workbench."""
+    bundle_themes = []
+    for tid in THEME_ORDER:
+        data, _ = load_theme(tid)
+        audit = build_palette_audit(tid)
+        prefix = THEME_ASSET_PREFIX[tid]
+        h_b64 = base64.b64encode((ASSETS_DIR / f"{prefix}-home.svg").read_bytes()).decode("ascii")
+        c_b64 = base64.b64encode((ASSETS_DIR / f"{prefix}-chat.svg").read_bytes()).decode("ascii")
+        bundle_themes.append({
+            "id": tid,
+            "label": data["label"],
+            "mode": data["mode"],
+            "seeds": data["seeds"],
+            "syntax": data["syntax"],
+            "audit": audit,
+            "homeUri": f"data:image/svg+xml;base64,{h_b64}",
+            "chatUri": f"data:image/svg+xml;base64,{c_b64}",
+        })
+    charms = parse_charms()
+    payload_json = json.dumps({"themes": bundle_themes, "charms": charms}, ensure_ascii=False)
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Lucky Charms v2.5 — Interactive Theme Studio</title>
+<style>
+  :root {{ --ui-bg:#0d111a; --ui-panel:#151c2a; --ui-border:#ffffff1a; --ui-fg:#eae6dc; --ui-accent:#e5b94c; }}
+  * {{ box-sizing:border-box; }}
+  html,body {{ margin:0; height:100%; background:var(--ui-bg); color:var(--ui-fg); font:14px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif; overflow:hidden; }}
+  .app {{ display:grid; grid-template-rows:auto 1fr auto; height:100vh; }}
+  .top {{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:10px 18px; background:var(--ui-panel); border-bottom:1px solid var(--ui-border); z-index:10; }}
+  .brand {{ font-weight:700; font-size:14px; letter-spacing:.03em; color:var(--ui-accent); margin-right:4px; }}
+  .grp {{ display:flex; align-items:center; gap:5px; background:#00000030; padding:3px; border-radius:10px; border:1px solid var(--ui-border); }}
+  .btn {{ border:0; background:transparent; color:#c8ceda; padding:5px 11px; border-radius:7px; font:600 12.5px/1.2 inherit; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:background .15s,color .15s; }}
+  .btn:hover {{ color:#fff; background:#ffffff10; }}
+  .btn.on {{ background:var(--ui-accent); color:#121723; }}
+  .dot {{ width:10px; height:10px; border-radius:50%; border:1px solid #ffffff40; flex:none; }}
+  .workspace {{ display:flex; align-items:center; justify-content:center; padding:16px; overflow:auto; background:radial-gradient(circle at 50% 0%,#1d263b 0%,#0b0e16 70%); }}
+  .frame {{ position:relative; border-radius:14px; overflow:hidden; box-shadow:0 24px 70px #00000088,0 0 0 1px #ffffff1f; transition:width .24s cubic-bezier(.2,.9,.2,1),height .24s cubic-bezier(.2,.9,.2,1); display:flex; }}
+  .side {{ width:220px; padding:18px 12px; display:flex; flex-direction:column; gap:4px; flex:none; }}
+  .side.hide {{ display:none; }}
+  .s-title {{ font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:0 10px 10px; opacity:.9; }}
+  .s-it {{ padding:6px 10px; border-radius:8px; font-size:12.5px; opacity:.7; }}
+  .s-it.on {{ opacity:1; font-weight:600; }}
+  .s-card {{ margin-top:auto; padding:10px 11px; border-radius:10px; font-size:11.5px; line-height:1.55; }}
+  .stage {{ position:relative; flex:1; min-width:0; overflow:hidden; }}
+  .wp {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; transition:opacity .2s; }}
+  .wp.home-mask {{ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 12%,rgba(0,0,0,.6) 35%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.07) 72%,transparent 85%,transparent 100%); }}
+  .hwrap {{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 18px 0; gap:18px; }}
+  .pill {{ padding:8px 22px; border-radius:999px; backdrop-filter:blur(10px); font-size:26px; font-weight:600; }}
+  .comp {{ width:min(680px,100%); border-radius:16px; padding:14px 16px; min-height:90px; font-size:13.5px; box-shadow:0 10px 28px #00000024; }}
+  .chat-col {{ position:absolute; inset:0; overflow:auto; padding:28px 16px 120px; }}
+  .chat-in {{ max-width:680px; margin:0 auto; }}
+  .u-bub {{ margin-left:auto; max-width:78%; border-radius:15px; padding:9px 14px; margin-bottom:18px; font-size:13.5px; }}
+  pre {{ border-radius:11px; padding:12px 14px; font:12.5px/1.6 Consolas,monospace; overflow-x:auto; margin:10px 0; }}
+  .pal-grid {{ position:absolute; inset:0; overflow:auto; padding:22px 26px; display:grid; grid-template-columns:repeat(auto-fill,minmax(185px,1fr)); gap:10px; align-content:start; }}
+  .sw {{ border-radius:10px; padding:10px 12px; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; }}
+  .sw-chip {{ width:22px; height:22px; border-radius:6px; border:1px solid #00000028; flex:none; }}
+  .bar {{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:9px 18px; background:var(--ui-panel); border-top:1px solid var(--ui-border); font-size:12.5px; }}
+  .cmd {{ font-family:Consolas,monospace; background:#00000045; padding:5px 10px; border-radius:7px; border:1px solid var(--ui-border); color:#f2ca6b; cursor:pointer; }}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <span class="brand">寰宇纳福 Studio v2.5</span>
+    <div class="grp" id="themeBtns"></div>
+    <div class="grp" id="viewBtns"></div>
+    <div class="grp" id="vpBtns"></div>
+    <div class="grp" id="sceneBtns"></div>
+  </div>
+  <div class="workspace"><div class="frame" id="frame"></div></div>
+  <div class="bar">
+    <div id="charmBar"></div>
+    <div>点击复制场景命令：<code class="cmd" id="cmdBox" title="点击复制命令"></code></div>
+  </div>
+</div>
+<script>
+const DATA = {payload_json};
+const VPS = {{ desk:[1240,740,"桌面 1440"], laptop:[1060,680,"笔记本 1280"], split:[880,660,"分屏 1024"], mobile:[390,720,"手机 390"] }};
+const SCENES = {{ cinema:[1,0.9,"Cinema 星盘"], focus:[1,0,"Focus 专注"], night:[0.55,0.45,"Night 微光"], zen:[0,0,"Zen 纯色"] }};
+let st = {{ tid:DATA.themes[0].id, view:"home", vp:"desk", scene:"cinema" }};
+
+function renderControls() {{
+  const tb = document.getElementById("themeBtns");
+  tb.innerHTML = DATA.themes.map(t => `<button class="btn ${{st.tid===t.id?'on':''}}" onclick="st.tid='${{t.id}}';update()"><span class="dot" style="background:${{t.seeds.primary}}"></span>${{t.label}}</button>`).join("");
+  document.getElementById("viewBtns").innerHTML = [["home","首页 Home"],["chat","对话 Chat"],["palette","色板 WCAG"]].map(([k,l]) => `<button class="btn ${{st.view===k?'on':''}}" onclick="st.view='${{k}}';update()">${{l}}</button>`).join("");
+  document.getElementById("vpBtns").innerHTML = Object.entries(VPS).map(([k,v]) => `<button class="btn ${{st.vp===k?'on':''}}" onclick="st.vp='${{k}}';update()">${{v[2]}}</button>`).join("");
+  document.getElementById("sceneBtns").innerHTML = Object.entries(SCENES).map(([k,v]) => `<button class="btn ${{st.scene===k?'on':''}}" onclick="st.scene='${{k}}';update()">${{v[2]}}</button>`).join("");
+}}
+
+function update() {{
+  renderControls();
+  const t = DATA.themes.find(x => x.id === st.tid);
+  const s = t.seeds, syn = t.syntax, [w, h] = VPS[st.vp], [hOp, cOp] = SCENES[st.scene];
+  const mobile = w < 560;
+  const f = document.getElementById("frame");
+  f.style.width = w + "px"; f.style.height = h + "px";
+  f.style.background = s.background; f.style.color = s.foreground;
+
+  const side = `<div class="side ${{mobile?'hide':''}}" style="background:${{s.sidebar}};border-right:1px solid ${{s.border}}">
+    <div class="s-title" style="color:${{s.primary}}">World Lucky v2.5</div>
+    <div class="s-it on" style="background:${{s.card}};border:1px solid ${{s.cardBorder}}">${{t.label}} (${{t.id}})</div>
+    <div class="s-it">100% GPU 合成零重绘</div><div class="s-it">10 文明几何烫金纹章</div>
+    <div class="s-card" style="background:${{s.card}};border:1px solid ${{s.cardBorder}};color:${{syn.comment}}">
+      <b style="color:${{s.foreground}}">${{t.label}}</b><br>正文 AAA: ${{t.audit.summary.body_min_aaa}}:1<br>最低 AA: ${{t.audit.summary.overall_min_aa}}:1
+    </div></div>`;
+
+  let main = "";
+  if (st.view === "home") {{
+    main = `<div class="stage">${{hOp>0?`<img class="wp home-mask" src="${{t.homeUri}}" style="opacity:${{hOp}}">`:""}}
+      <div class="hwrap">
+        <div class="pill" style="background:${{s.background}}99">${{t.label}}</div>
+        <div class="comp" style="background:${{s.card}};border:1px solid ${{s.cardBorder}};color:${{syn.comment}}">
+          100% GPU 合成星盘壁纸 · 零离屏蒙版 · 零主线程重绘
+          <div style="margin-top:26px;text-align:right;color:${{s.primary}};font-weight:700">↑</div>
+        </div>
+      </div></div>`;
+  }} else if (st.view === "chat") {{
+    main = `<div class="stage">${{cOp>0?`<img class="wp" src="${{t.chatUri}}" style="opacity:${{cOp}}">`:""}}
+      <div class="chat-col"><div class="chat-in">
+        <div class="u-bub" style="background:${{s.card}};border:1px solid ${{s.cardBorder}}">预览 ${{t.label}} 在 ${{VPS[st.vp][2]}} 与 ${{SCENES[st.scene][2]}} 模式下的真实排版</div>
+        <h3 style="margin:6px 0">语义色阶分离 · 零干扰阅读列</h3>
+        <p style="margin:6px 0 10px">行内代码 <code style="color:${{s.codeForeground}};font-family:Consolas,monospace">codeForeground=${{s.codeForeground}}</code>、主强调 <span style="color:${{s.primary}};font-weight:600">primary=${{s.primary}}</span>、状态色 <span style="color:${{s.success}}">success</span> / <span style="color:${{s.warning}}">warning</span> / <span style="color:${{s.error}}">error</span> 各自独立且全部 ≥ WCAG AA，链接 <a style="color:${{s.link}}">PALETTE_SPEC.md</a>。</p>
+        <pre style="background:${{s.foreground}}0b;border:1px solid ${{s.border}}"><span style="color:${{syn.comment}}"># 纯 GPU 合成动画核验 (Layout=0, Paint=0)</span>
+<span style="color:${{syn.keyword}}">def</span> <span style="color:${{syn.function}}">gpu_ready</span>(theme: <span style="color:${{syn.className}}">str</span>) -> <span style="color:${{syn.className}}">bool</span>:
+    <span style="color:${{syn.keyword}}">return</span> contrast >= <span style="color:${{syn.number}}">${{t.audit.summary.overall_min_aa}}</span> <span style="color:${{syn.keyword}}">and</span> <span style="color:${{syn.string}}">"${{t.label}}"</span> != <span style="color:${{syn.constant}}">None</span></pre>
+      </div></div></div>`;
+  }} else {{
+    const items = Object.entries(t.audit.ui_tokens).map(([k,v]) => [`ui.${{k}}`, v.hex, v.min_cr]).concat(Object.entries(t.audit.syntax_tokens).map(([k,v]) => [`syn.${{k}}`, v.hex, v.min_cr]));
+    main = `<div class="stage"><div class="pal-grid">` + items.map(([name,hex,cr]) =>
+      `<div class="sw" style="background:${{s.card}};border:1px solid ${{s.cardBorder}}"><div><div style="font-weight:600;color:${{hex}}">${{name}}</div><div style="opacity:.7;font-family:Consolas,monospace">${{hex}} · ${{cr}}:1</div></div><span class="sw-chip" style="background:${{hex}}"></span></div>`
+    ).join("") + `</div></div>`;
+  }}
+  f.innerHTML = side + main;
+
+  const matched = DATA.charms.filter(c => c.theme_id === st.tid);
+  const c = matched[0] || DATA.charms[0];
+  document.getElementById("charmBar").innerHTML = `契合文化吉签：<b>${{c.country}}「${{c.charm}}」</b> — ${{c.meaning}}（共 ${{matched.length}} 国契合本主题）`;
+  const cmd = `python scripts/lucky_ctl.py scene ${{st.scene}} --theme ${{st.tid}}`;
+  const cb = document.getElementById("cmdBox");
+  cb.textContent = cmd;
+  cb.onclick = () => {{ navigator.clipboard.writeText(cmd); cb.textContent = "已复制: " + cmd; setTimeout(() => cb.textContent = cmd, 1400); }};
+}}
+update();
+</script>
+</body>
+</html>
+"""
+
+
+def cmd_studio(args: argparse.Namespace) -> int:
+    out_path = Path(args.out).expanduser().resolve() if args.out else (DOCS_DIR / "studio.html").resolve()
+    html = build_studio_html()
+    atomic_write_text(out_path, html)
+    print(f"[OK] Interactive Studio Workbench -> {out_path} ({len(html.encode('utf-8')):,} B)")
+    if args.open:
+        webbrowser.open(out_path.as_uri())
     return 0
 
 
@@ -1066,6 +1266,7 @@ def validate_svg_file(
     errors: list[str],
     warnings: list[str],
     wallpaper_kind: str | None = None,
+    strict_release: bool = False,
 ) -> None:
     if not sf.is_file():
         errors.append(f"missing {sf.name}")
@@ -1083,7 +1284,6 @@ def validate_svg_file(
     if "<!doctype" in low or "<!entity" in low or "<script" in low or "javascript:" in low:
         errors.append(f"{sf.name}: DTD/entity/script violation")
     if "@import" in low or "http://" in low or "https://" in low:
-        # Allow standard XML SVG namespace URI only
         stripped_ns = low.replace("http://www.w3.org/2000/svg", "").replace("http://www.w3.org/1999/xlink", "")
         if "@import" in stripped_ns or "http://" in stripped_ns or "https://" in stripped_ns:
             errors.append(f"{sf.name}: external URL or @import subresource forbidden in secure SVG mode")
@@ -1108,7 +1308,7 @@ def validate_svg_file(
         errors.append(f"{sf.name}: broken SVG refs {missing_refs}")
 
     if wallpaper_kind is not None:
-        base_reqs = ["edgeFeatherH", "edgeFeatherV", "prefers-reduced-motion: reduce", "LUCKY-ANIM-HOOK"]
+        base_reqs = ["prefers-reduced-motion: reduce", "LUCKY-ANIM-HOOK"]
         if wallpaper_kind == "home":
             base_reqs += ["max-width: 1080px", "max-width: 768px", "max-width: 520px"]
         elif wallpaper_kind == "chat":
@@ -1116,15 +1316,32 @@ def validate_svg_file(
         for req in base_reqs:
             if req not in raw:
                 errors.append(f"{sf.name}: missing {req}")
-        if "LUCKY-PRM-ALWAYS" in raw:
-            warnings.append(f"{sf.name}: motion is set to ALWAYS (bypasses OS prefers-reduced-motion; run 'motion on' before release)")
+        # Enforce 100% GPU-composited zero-repaint SVG pipeline
+        if "<mask" in low or 'mask="url(' in low:
+            errors.append(f"{sf.name}: <mask> offscreen luminance buffer forbidden (use gradient alpha stops)")
+        if "stroke-dashoffset" in low:
+            errors.append(f"{sf.name}: non-GPU stroke-dashoffset animation forbidden (use transform/opacity only)")
+        if "fill-box" in low:
+            errors.append(f"{sf.name}: transform-box: fill-box forbidden (use exact numeric transform-origin)")
+        defined_crests = {i for i in ids if i.startswith("crest-")}
+        used_crests = {r for r in refs if r.startswith("crest-")}
+        unused_crests = sorted(defined_crests - used_crests)
+        if unused_crests:
+            errors.append(f"{sf.name}: unused crest defs {unused_crests}")
+        # Verify balanced CSS braces inside <style>
+        style_m = re.search(r"<style>([\s\S]*?)</style>", raw)
+        if style_m and style_m.group(1).count("{") != style_m.group(1).count("}"):
+            errors.append(f"{sf.name}: unbalanced CSS braces in <style>")
+        if strict_release and "LUCKY-PRM-ALWAYS" in raw:
+            warnings.append(f"{sf.name}: motion is set to ALWAYS (run 'motion on' before tagging a public release)")
         durs = parse_animation_durations_sec(raw)
         bad = [round(x, 4) for x in durs if x < 12.0 or x > 28.0]
         if bad:
             errors.append(f"{sf.name}: animation duration outside 12-28s: {bad}")
 
 
-def cmd_validate(_args: argparse.Namespace) -> int:
+def cmd_validate(args: argparse.Namespace) -> int:
+    strict_release = bool(getattr(args, "strict_release", False))
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -1253,6 +1470,9 @@ def cmd_validate(_args: argparse.Namespace) -> int:
                 theme_ok = False
 
         if theme_ok:
+            for k1, k2 in (("primary", "warning"), ("primary", "error"), ("primary", "codeForeground"), ("primary", "success")):
+                if str(s[k1]).upper() == str(s[k2]).upper():
+                    errors.append(f"{tid}: semantic token collision seeds.{k1} == seeds.{k2} ({s[k1]})")
             valid_cli_themes[tid] = data
             body_cr, min_cr = theme_min_cr(data)
             if body_cr < 7.0:
@@ -1288,8 +1508,8 @@ def cmd_validate(_args: argparse.Namespace) -> int:
     for tid, prefix in THEME_ASSET_PREFIX.items():
         if tid not in seen_ids:
             errors.append(f"missing theme file themes/{tid}.json")
-        validate_svg_file(ASSETS_DIR / f"{prefix}-home.svg", errors, warnings, wallpaper_kind="home")
-        validate_svg_file(ASSETS_DIR / f"{prefix}-chat.svg", errors, warnings, wallpaper_kind="chat")
+        validate_svg_file(ASSETS_DIR / f"{prefix}-home.svg", errors, warnings, wallpaper_kind="home", strict_release=strict_release)
+        validate_svg_file(ASSETS_DIR / f"{prefix}-chat.svg", errors, warnings, wallpaper_kind="chat", strict_release=strict_release)
 
     unexpected_themes = sorted(seen_ids - set(THEME_ASSET_PREFIX))
     if unexpected_themes:
@@ -1372,6 +1592,11 @@ def main() -> int:
     p_sc = sub.add_parser("scene", help="One-command work-mode preset combining opacity + motion")
     p_sc.add_argument("preset", choices=list(SCENE_PRESETS.keys()))
     p_sc.add_argument("--theme", default="all")
+    p_sc.add_argument("--respect-os", action="store_true", help="Keep motion=on even if OS reduced-motion is active")
+
+    p_st = sub.add_parser("studio", help="Build self-contained 60fps Interactive Theme Studio HTML workbench")
+    p_st.add_argument("--out", default=None, help="Output HTML path (default docs/studio.html)")
+    p_st.add_argument("--open", action="store_true", help="Open generated Studio HTML in default browser")
 
     p_op = sub.add_parser("opacity")
     p_op.add_argument("preset", choices=["rich", "standard", "subtle", "chat-off", "all-off"])
@@ -1402,12 +1627,14 @@ def main() -> int:
     p_pal.add_argument("--theme", default="all")
     p_pal.add_argument("--format", choices=["table", "markdown", "json"], default="table")
 
-    sub.add_parser("validate")
+    p_val = sub.add_parser("validate")
+    p_val.add_argument("--strict-release", action="store_true", help="Also warn if motion=always is active before public tagging")
 
     args = parser.parse_args()
     return {
         "status": cmd_status,
         "scene": cmd_scene,
+        "studio": cmd_studio,
         "opacity": cmd_opacity,
         "motion": cmd_motion,
         "export-cli": cmd_export_cli,

@@ -1,5 +1,5 @@
 {
-  // World Lucky Charms v2.4.0 — 宣纸暖白 (Auspicious Ivory)
+  // World Lucky Charms v2.5.0 — 宣纸暖白 (Auspicious Ivory)
   "id": "light-1-warm",
   "label": "宣纸暖白",
   "mode": "light",
@@ -12,12 +12,12 @@
     "sidebar": "#F6F1E7",
     "card": "#FBF8F1",
     "homeGlow": "#D4A73816",
-    "border": "#C59B270A",
+    "border": "#B88B1E26",
     "cardBorder": "#C59B2740",
     "link": "#1E6495",
     "success": "#246749",
     "warning": "#7E5C09",
-    "error": "#B83227",
+    "error": "#9E1F24",
     "sidebarStrong": "#EFE8DA",
     "cardStrong": "#EDE5D4",
     "borderStrong": "#C59B2724",

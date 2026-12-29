@@ -25,10 +25,13 @@ description: >-
 1. **脚本路径解析**：由本 `SKILL.md` 向上两级定位 `<PLUGIN_ROOT>`（Windows PowerShell 传完整绝对路径或 `$env:USERPROFILE`，**严禁向 `python` 传裸 `~`**）。
 2. **按诉求执行原子命令**（场景速配：主力全天候暗色→`dark-1-gold`；深夜长编码→`dark-2-green`+`subtle`+`motion off`；冷静排错→`dark-3-blue`+`standard`；日间长文→`light-1-warm`+`standard`；录屏极简→`light-2-cool`+`chat-off`）：
    ```powershell
-   # 1. 实时状态与对比度体检
+   # 1. 实时状态、系统动效状态与对比度体检
    python "<PLUGIN_ROOT>/scripts/lucky_ctl.py" status
 
-   # 2. 一键工作场景模式（focus=编码免打扰 | cinema=星盘完整动效 | night=深夜低刺激 | zen=纯色录屏演示）
+   # 2. 生成并打开离线 60fps 交互式 Theme Studio 预览工作台
+   python "<PLUGIN_ROOT>/scripts/lucky_ctl.py" studio --open
+
+   # 3. 一键工作场景模式（focus=编码免打扰 | cinema=星盘完整动效 | night=深夜低刺激 | zen=纯色录屏演示）
    python "<PLUGIN_ROOT>/scripts/lucky_ctl.py" scene <focus|cinema|night|zen> --theme <id|all>
 
    # 3. 精细调节壁纸透明度（preset: rich | standard | subtle | chat-off | all-off）

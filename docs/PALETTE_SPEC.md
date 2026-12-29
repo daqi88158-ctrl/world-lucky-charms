@@ -1,16 +1,15 @@
-# WCAG 2.1 Accessibility & Palette Engineering Specification (v2.4.0)
+# WCAG 2.1 Accessibility & Palette Engineering Specification (v2.5.0)
 
 [← 返回中文主页](../README.md) · [← Back to English README](./README.en.md)
 
-本手册由 `python scripts/lucky_ctl.py palette --format markdown` 基于 `themes/*.json` 实时计算生成，完整公开 **World Lucky Charms（寰宇纳福）** 5 套主题（3 深 + 2 浅有序分组）的全部表面色（Surfaces）、UI 种子色（UI Seeds）与 18 项 Prism 代码语法高亮色在 **三层真实背景（`background` / `card` / `cardStrong`）** 上的 WCAG 2.1 对比度实测矩阵。
+本手册由 `python scripts/lucky_ctl.py palette --format markdown` 基于 `themes/*.json` 实时计算生成，完整公开 **World Lucky Charms（寰宇纳福）** 5 套主题（3 深 + 2 浅有序分组）的全部表面色（Surfaces）、零碰撞语义 UI 种子色（UI Seeds）与 18 项 Prism 代码语法高亮色在 **三层真实背景（`background` / `card` / `cardStrong`）** 上的 WCAG 2.1 对比度实测矩阵。
 
 ## 设计工程铁律（Non-Regression Baselines）
 
 1. **100% 不透明浮层与卡片**：所有主题的 `card`、`cardStrong`、`background`、`sidebar`、`sidebarStrong` 均为严格 6 位不透明 `#RRGGBB`，彻底杜绝弹窗、下拉菜单与悬浮卡片透出底层文字造成重影。
-2. **无界同底融合**：所有主题严格满足 `background === sidebar`，外框分割线使用低透明度同色系微光描边；导出至 Antigravity CLI 时通过 `blend_rgba_over_rgb(cardBorder, background)` 预混为柔和静态边框色（避免终端出现刺眼高亮框线）。
-3. **三底色全覆盖对比度门禁**：
-   - **正文（`foreground`）**：在 `background`、`card`、`cardStrong` 三层底色上的最低对比度全部 **≥ 11.49:1**（远超 WCAG AAA `7.0:1` 标准）。
-   - **交互色、状态色与 18 项语法色**：在三层底色上的最低对比度全部 **≥ 4.72:1**（全面超越 WCAG AA `4.5:1` 标准）。
+2. **零语义撞色 & 建筑级微光分割线**：`primary` 与 `warning` / `error` / `success` / `codeForeground` 在全部 5 套主题中严格分离；侧栏 `border` 对比度统一校准在 `1.14:1–1.23:1` 黄金区间。
+3. **100% GPU 合成零重绘壁纸**：全库 10 张壁纸零 `<mask>` 离屏缓冲、零 `stroke-dashoffset` CPU 重绘、零 `transform-box: fill-box` 布局抖动，全程仅用 `transform` / `opacity` 合成层驱动。
+4. **三底色全覆盖对比度门禁**：正文最低 **≥ 11.49:1**（远超 WCAG AAA `7.0:1`），所有交互色与 18 项语法色最低 **≥ 4.72:1**（全面超越 WCAG AA `4.5:1`）。
 
 ---
 
@@ -25,10 +24,10 @@
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | UI Seed | `foreground` | `#EAE6DC` | 14.37:1 | 12.76:1 | 11.49:1 | **11.49:1** |
 | UI Seed | `primary` | `#E5B94C` | 9.70:1 | 8.61:1 | 7.76:1 | **7.76:1** |
-| UI Seed | `codeForeground` | `#E5B94C` | 9.70:1 | 8.61:1 | 7.76:1 | **7.76:1** |
+| UI Seed | `codeForeground` | `#F2CA6B` | 11.46:1 | 10.17:1 | 9.16:1 | **9.16:1** |
 | UI Seed | `link` | `#4DA3E0` | 6.51:1 | 5.78:1 | 5.20:1 | **5.20:1** |
 | UI Seed | `success` | `#4CC990` | 8.58:1 | 7.62:1 | 6.86:1 | **6.86:1** |
-| UI Seed | `warning` | `#E5B94C` | 9.70:1 | 8.61:1 | 7.76:1 | **7.76:1** |
+| UI Seed | `warning` | `#F29D4B` | 8.27:1 | 7.35:1 | 6.61:1 | **6.61:1** |
 | UI Seed | `error` | `#EB6E5C` | 5.90:1 | 5.24:1 | 4.72:1 | **4.72:1** |
 | Syntax | `attrName` | `#E5B94C` | 9.70:1 | 8.61:1 | 7.76:1 | **7.76:1** |
 | Syntax | `attrValue` | `#4CC990` | 8.58:1 | 7.62:1 | 6.86:1 | **6.86:1** |
@@ -60,7 +59,7 @@
 | UI Seed | `primary` | `#3FC18A` | 7.80:1 | 6.90:1 | 6.11:1 | **6.11:1** |
 | UI Seed | `codeForeground` | `#D9B86C` | 9.34:1 | 8.27:1 | 7.32:1 | **7.32:1** |
 | UI Seed | `link` | `#56B8D4` | 7.80:1 | 6.90:1 | 6.11:1 | **6.11:1** |
-| UI Seed | `success` | `#3FC18A` | 7.80:1 | 6.90:1 | 6.11:1 | **6.11:1** |
+| UI Seed | `success` | `#63DFAB` | 10.74:1 | 9.51:1 | 8.42:1 | **8.42:1** |
 | UI Seed | `warning` | `#D9B86C` | 9.34:1 | 8.27:1 | 7.32:1 | **7.32:1** |
 | UI Seed | `error` | `#EC7364` | 6.10:1 | 5.40:1 | 4.78:1 | **4.78:1** |
 | Syntax | `attrName` | `#D9B86C` | 9.34:1 | 8.27:1 | 7.32:1 | **7.32:1** |
@@ -128,7 +127,7 @@
 | UI Seed | `link` | `#1E6495` | 5.63:1 | 5.98:1 | 5.06:1 | **5.06:1** |
 | UI Seed | `success` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
 | UI Seed | `warning` | `#7E5C09` | 5.45:1 | 5.79:1 | 4.90:1 | **4.90:1** |
-| UI Seed | `error` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
+| UI Seed | `error` | `#9E1F24` | 6.97:1 | 7.40:1 | 6.26:1 | **6.26:1** |
 | Syntax | `attrName` | `#7E5C09` | 5.45:1 | 5.79:1 | 4.90:1 | **4.90:1** |
 | Syntax | `attrValue` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
 | Syntax | `builtin` | `#1E6495` | 5.63:1 | 5.98:1 | 5.06:1 | **5.06:1** |

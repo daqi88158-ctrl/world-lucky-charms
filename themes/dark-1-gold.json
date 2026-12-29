@@ -1,5 +1,5 @@
 {
-  // World Lucky Charms v2.4.0 — 星夜黑金 (Gilded Midnight)
+  // World Lucky Charms v2.5.0 — 星夜黑金 (Gilded Midnight)
   "id": "dark-1-gold",
   "label": "星夜黑金",
   "mode": "dark",
@@ -8,15 +8,15 @@
     "foreground": "#EAE6DC",
     "primary": "#E5B94C",
     "primaryForeground": "#121723",
-    "codeForeground": "#E5B94C",
+    "codeForeground": "#F2CA6B",
     "sidebar": "#121723",
     "card": "#1A2233",
     "homeGlow": "#E5B94C24",
-    "border": "#E5B94C0D",
+    "border": "#E5B94C1C",
     "cardBorder": "#E5B94C38",
     "link": "#4DA3E0",
     "success": "#4CC990",
-    "warning": "#E5B94C",
+    "warning": "#F29D4B",
     "error": "#EB6E5C",
     "sidebarStrong": "#0F141F",
     "cardStrong": "#202A40",

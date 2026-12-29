@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/hero-editorial.png" alt="World Lucky Charms（寰宇纳福）v2.4.0" width="100%" />
+<img src="docs/hero-editorial.png" alt="World Lucky Charms（寰宇纳福）v2.5.0" width="100%" />
 
 <br />
 
-[![Release](https://img.shields.io/badge/Release-v2.4.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
+[![Release](https://img.shields.io/badge/Release-v2.5.0-E5B94C?style=flat-square&labelColor=121723)](https://github.com/daqi88158-ctrl/world-lucky-charms/releases)
 [![CI](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml/badge.svg)](https://github.com/daqi88158-ctrl/world-lucky-charms/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3FC18A?style=flat-square&labelColor=121723)](LICENSE)
 
@@ -103,6 +103,7 @@ git clone https://github.com/daqi88158-ctrl/world-lucky-charms.git "$env:USERPRO
 | 场景 | 命令（在插件根目录执行） |
 | :--- | :--- |
 | 5 套主题体检面板 | `python scripts/lucky_ctl.py status` |
+| 打开离线 60fps 交互工作台 | `python scripts/lucky_ctl.py studio --open`（直接生成并打开 [docs/studio.html](docs/studio.html)） |
 | 一键切换工作场景 | `python scripts/lucky_ctl.py scene <focus\|cinema\|night\|zen> --theme all` |
 | 调节壁纸透明度 / 免打扰 | `python scripts/lucky_ctl.py opacity <rich\|standard\|subtle\|chat-off\|all-off> --theme all` |
 | 开关壁纸动效 | `python scripts/lucky_ctl.py motion <on\|always\|off> --theme all` |

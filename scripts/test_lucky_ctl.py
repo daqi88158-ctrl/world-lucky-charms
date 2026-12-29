@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency regression test suite for World Lucky Charms (v2.4.0).
+"""Zero-dependency regression test suite for World Lucky Charms (v2.5.0).
 
 Run via:
   python -B scripts/test_lucky_ctl.py
@@ -223,10 +223,14 @@ class LuckyCtlRegressionTests(unittest.TestCase):
             self.assertEqual(run_sb("motion", "off", "--theme", "dark-1-gold").returncode, 0)
             self.assertEqual(run_sb("motion", "always", "--theme", "dark-1-gold").returncode, 0)
             self.assertIn("LUCKY-PRM-ALWAYS", (sandbox / "assets" / "midnight-chat.svg").read_text(encoding="utf-8"))
-            # validate must warn when motion=always bypasses OS prefers-reduced-motion
-            val_alw = run_sb("validate")
+            # validate --strict-release must warn when motion=always bypasses OS prefers-reduced-motion
+            val_alw = run_sb("validate", "--strict-release")
             self.assertNotEqual(val_alw.returncode, 0)
             self.assertIn("[WARN]", val_alw.stdout)
+
+            # Local validate without --strict-release allows motion=always for Windows reduced-motion users
+            val_local = run_sb("validate")
+            self.assertEqual(val_local.returncode, 0, msg=val_local.stdout + val_local.stderr)
 
             self.assertEqual(run_sb("motion", "on", "--theme", "dark-1-gold").returncode, 0)
             self.assertNotIn("LUCKY-PRM-ALWAYS", (sandbox / "assets" / "midnight-chat.svg").read_text(encoding="utf-8"))
@@ -236,7 +240,7 @@ class LuckyCtlRegressionTests(unittest.TestCase):
             self.assertNotIn("chat", gm_focus["wallpapers"])
             self.assertIn("LUCKY-ANIM-HOOK-OFF", (sandbox / "assets" / "midnight-home.svg").read_text(encoding="utf-8"))
 
-            self.assertEqual(run_sb("scene", "cinema", "--theme", "dark-1-gold").returncode, 0)
+            self.assertEqual(run_sb("scene", "cinema", "--respect-os", "--theme", "dark-1-gold").returncode, 0)
             self.assertEqual(run_sb("opacity", "standard", "--theme", "dark-1-gold").returncode, 0)
             val = run_sb("validate")
             self.assertEqual(val.returncode, 0, msg=val.stdout + val.stderr)
@@ -302,6 +306,24 @@ class LuckyCtlRegressionTests(unittest.TestCase):
             self.assertNotIn("Traceback", proc.stderr)
             self.assertIn("[ERROR] dark-1-gold.json: JSONC parse error", proc.stdout)
             self.assertIn("[ERROR] light-2-cool: missing syntax keys ['tag']", proc.stdout)
+
+    def test_11_gpu_svg_pipeline_zero_semantic_collisions_and_studio_workbench(self) -> None:
+        # Every wallpaper must be 100% GPU-composited (no <mask>, no stroke-dashoffset, no fill-box)
+        for sf in sorted((REPO_ROOT / "assets").glob("*-*.svg")):
+            raw = sf.read_text(encoding="utf-8-sig")
+            self.assertNotIn("<mask", raw.lower(), sf.name)
+            self.assertNotIn("stroke-dashoffset", raw.lower(), sf.name)
+            self.assertNotIn("fill-box", raw.lower(), sf.name)
+
+        # Studio command must build a valid self-contained HTML workbench
+        with tempfile.TemporaryDirectory() as tmp:
+            studio_out = Path(tmp) / "studio.html"
+            proc = run_cli("studio", "--out", str(studio_out))
+            self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
+            html = studio_out.read_text(encoding="utf-8")
+            self.assertIn("World Lucky Charms v2.5", html)
+            self.assertIn("dark-1-gold", html)
+            self.assertIn("light-2-cool", html)
 
 
 if __name__ == "__main__":

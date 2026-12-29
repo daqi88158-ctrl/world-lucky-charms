@@ -41,7 +41,7 @@
     }
     /* LUCKY-ANIM-HOOK */
     @media (prefers-reduced-motion: reduce) {
-      /* LUCKY-PRM-ALWAYS */ .dust-a, .dust-b, .dust-c { opacity: 0.45; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
   <defs>
@@ -219,7 +219,8 @@
           <ellipse cx="600" cy="390" rx="554" ry="344" stroke-width="0.50" opacity="0.42"/>
           <g class="home-arch-clouds">
             <g transform="translate(426, 76) scale(0.70)" opacity="0.82"><use href="#cloud-geo"/></g>
-            <g transform="translate(774, 76) scale(-0.70, 0.70)" opacity="0.82"><use href="#cloud-geo"/>
+            <g transform="translate(774, 76) scale(-0.70, 0.70)" opacity="0.82"><use href="#cloud-geo"/></g>
+          </g>
         </g>
 
         <!-- 12 o'clock Horological Polaris Zenith Crown -->
@@ -254,8 +255,6 @@
           <circle cx="356" cy="212" r="1.5" fill="#4CC99A" class="dust-c"/>
           <circle cx="844" cy="212" r="1.5" fill="#5CB4F2" class="dust-a"/>
         </g>
-      </g>
-    </g>
   </svg>
 
   <!-- Wide-Desktop Outer Flanks (>1080px only; completes all 10 distinct civilizations outside 720px composer) -->

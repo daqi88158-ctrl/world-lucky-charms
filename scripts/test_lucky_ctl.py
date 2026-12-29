@@ -324,6 +324,65 @@ class LuckyCtlRegressionTests(unittest.TestCase):
             self.assertIn("World Lucky Charms v2.5", html)
             self.assertIn("dark-1-gold", html)
             self.assertIn("light-2-cool", html)
+            self.assertIn('execCommand("copy")', html)
+            self.assertNotIn("</script>", html.split("const DATA = ", 1)[1].split(";\n", 1)[0])
+
+    def test_12_release_hardening_edge_cases(self) -> None:
+        # 1. JSONC patcher must handle URL strings on the last property and trailing comments containing '}'
+        url_raw = '{\n  "homepage": "https://example.com"\n}\n'
+        url_out = lucky_ctl.patch_jsonc_top_level_strings(url_raw, {"colorScheme": "adaptive"})
+        url_parsed = json.loads(lucky_ctl.strip_jsonc(url_out))
+        self.assertEqual(url_parsed["homepage"], "https://example.com")
+        self.assertEqual(url_parsed["colorScheme"], "adaptive")
+
+        brace_raw = '{\n  "vimMode": true\n} // e.g. {"foo": 1}\n'
+        brace_out = lucky_ctl.patch_jsonc_top_level_strings(brace_raw, {"colorScheme": "adaptive"})
+        brace_parsed = json.loads(lucky_ctl.strip_jsonc(brace_out))
+        self.assertTrue(brace_parsed["vimMode"])
+        self.assertEqual(brace_parsed["colorScheme"], "adaptive")
+        self.assertIn('// e.g. {"foo": 1}', brace_out)
+
+        # 2. Sandbox checks: night -> focus resets home opacity to 1; wallpapers=null does not crash; SVG nesting bug caught
+        with tempfile.TemporaryDirectory() as tmp:
+            sandbox = Path(tmp) / "plugin"
+            shutil.copytree(REPO_ROOT, sandbox, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+            sb_ctl = sandbox / "scripts" / "lucky_ctl.py"
+
+            def run_sb(*a: str) -> subprocess.CompletedProcess[str]:
+                env = os.environ.copy()
+                env["PYTHONDONTWRITEBYTECODE"] = "1"
+                return subprocess.run(
+                    [sys.executable, "-B", str(sb_ctl), *a],
+                    cwd=str(sandbox),
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                )
+
+            self.assertEqual(run_sb("scene", "night", "--theme", "dark-2-green").returncode, 0)
+            self.assertEqual(run_sb("scene", "focus", "--theme", "dark-2-green").returncode, 0)
+            em = json.loads(lucky_ctl.strip_jsonc((sandbox / "themes" / "dark-2-green.json").read_text(encoding="utf-8")))
+            self.assertEqual(em["wallpapers"]["home"]["opacity"], 1)
+            self.assertNotIn("chat", em["wallpapers"])
+
+            # Null wallpapers field must not crash opacity command
+            em["wallpapers"] = None
+            (sandbox / "themes" / "dark-2-green.json").write_text(json.dumps(em, indent=2), encoding="utf-8")
+            self.assertEqual(run_sb("opacity", "standard", "--theme", "dark-2-green").returncode, 0)
+
+            # Misplaced </g> nesting chat-side-crest inside chat-side-orbit must be caught by validate
+            mc = sandbox / "assets" / "midnight-chat.svg"
+            bad_svg = mc.read_text(encoding="utf-8").replace(
+                '</g>\n        <g class="chat-side-crest" opacity="0.58">',
+                '<g class="chat-side-crest" opacity="0.58">',
+                1,
+            )
+            bad_svg = bad_svg.replace("</svg>\n\n  <!-- Right Wing", "</g>\n  </svg>\n\n  <!-- Right Wing", 1)
+            mc.write_text(bad_svg, encoding="utf-8")
+            val_bad = run_sb("validate")
+            self.assertNotEqual(val_bad.returncode, 0)
+            self.assertIn("chat-side-crest nested inside chat-side-orbit", val_bad.stdout)
 
 
 if __name__ == "__main__":

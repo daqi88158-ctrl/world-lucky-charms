@@ -3,6 +3,13 @@
 All notable changes to **World Lucky Charms（寰宇纳福）** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/lang/zh-CN/).
 
+## [2.5.1] - 2026-12-30
+
+### Fixed
+- **SVG Group Nesting & Crest Visibility Across All 10 Wallpapers**: Fixed misplaced `</g>` closing tags in all 5 `*-chat.svg` and 5 `*-home.svg` files that nested charm crest groups inside low-opacity orbit/arch groups (`0.24`/`0.28`), restoring full intended crest visibility (~4–5x brighter) and exact vertical alignment; added an XML ancestor-opacity regression gate to `validate_svg_file`.
+- **JSONC `settings.json` Patcher Hardening**: Replaced naive `"//"` and `rfind("}")` scans in `patch_jsonc_top_level_strings` with lexical scanning so trailing URL values (`https://...`) and trailing comments containing `}` no longer corrupt or crash `export-cli --apply-adaptive`.
+- **Interactive Studio, Scene Parity & Strict CI**: Rebuilt `docs/studio.html` with fixed SVGs, `<` script-escape protection, and `execCommand("copy")` clipboard fallback for `file://` usage; aligned `scene focus` (`chat-off`) to reset `home.opacity = 1`; fixed `status` OS Reduced-Motion reporting for mixed motion states; defended `cmd_opacity` against `"wallpapers": null`; enabled `--strict-release` (including `docs/studio.html` sync check) in `.github/workflows/validate.yml`.
+
 ## [2.5.0] - 2026-12-30
 
 ### Changed

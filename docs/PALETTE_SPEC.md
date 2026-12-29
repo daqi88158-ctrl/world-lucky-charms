@@ -1,4 +1,4 @@
-# WCAG 2.1 Accessibility & Palette Engineering Specification (v2.5.0)
+# WCAG 2.1 Accessibility & Palette Engineering Specification (v2.5.1)
 
 [← 返回中文主页](../README.md) · [← Back to English README](./README.en.md)
 

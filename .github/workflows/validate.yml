@@ -18,6 +18,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run strict plugin & palette validation
-        run: python -B scripts/lucky_ctl.py validate
+        run: python -B scripts/lucky_ctl.py validate --strict-release
       - name: Run zero-dependency regression suite
         run: python -B scripts/test_lucky_ctl.py

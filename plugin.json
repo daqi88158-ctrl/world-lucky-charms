@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "world-lucky-charms",
   "displayName": "World Lucky Charms（寰宇纳福）",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "100% GPU 合成零重绘天文星图 × 10 国几何烫金纹章的 5 套全天候主题（3 深 + 2 浅有序分组、零语义撞色、WCAG AAA/AA、OS 动效感知场景引擎、离线 60fps Interactive Studio 工作台与 28 国好运文化签）。",
   "author": {
     "name": "daqi88158-ctrl",

@@ -386,36 +386,75 @@ def patch_jsonc_top_level_strings(raw_text: str, updates: dict[str, str]) -> str
         text = text[:start_idx] + new_val + text[end_idx:]
 
     if remaining:
-        # Find final closing '}' outside comments/strings
-        close_brace = text.rfind("}")
-        before = text[:close_brace].rstrip()
-        # Check whether the last meaningful token before '}' needs a comma
-        stripped_before = strip_jsonc(text[:close_brace]).rstrip()
-        needs_comma = len(stripped_before) > 1 and not stripped_before.endswith("{") and not before.endswith(",")
-        # Beware if `before` ends with a `// line comment`! Put comma before that trailing comment or on previous value.
-        if needs_comma:
-            # Find last non-comment character in `text[:close_brace]` using stripped position check
-            last_line = before.splitlines()[-1] if before.splitlines() else ""
-            if "//" in last_line and not last_line.lstrip().startswith("//"):
-                c_pos = before.rfind("//")
-                before = before[:c_pos].rstrip() + ", " + before[c_pos:]
-            elif last_line.lstrip().startswith("//"):
-                # Insert comma at end of last real property by falling back to clean insertion if needed
-                lines = before.splitlines()
-                idx = len(lines) - 1
-                while idx >= 0 and (not lines[idx].strip() or lines[idx].lstrip().startswith("//")):
-                    idx -= 1
-                if idx >= 0 and not lines[idx].rstrip().endswith((",", "{")):
-                    lines[idx] = lines[idx].rstrip() + ","
-                before = "\n".join(lines)
-            else:
-                before = before + ","
+        # Lexically locate the root closing '}' and the last real JSON token before it
+        close_brace = -1
+        last_tok_end = -1
+        last_tok_ch = ""
+        li = 0
+        ldepth = 0
+        lin_str = False
+        lesc = False
+        ln = len(text)
+        while li < ln:
+            lc = text[li]
+            if lin_str:
+                if lesc:
+                    lesc = False
+                elif lc == "\\":
+                    lesc = True
+                elif lc == '"':
+                    lin_str = False
+                    last_tok_end = li + 1
+                    last_tok_ch = '"'
+                li += 1
+                continue
+            if lc == "/" and li + 1 < ln and text[li + 1] == "/":
+                li += 2
+                while li < ln and text[li] != "\n":
+                    li += 1
+                continue
+            if lc == "/" and li + 1 < ln and text[li + 1] == "*":
+                end_c = text.find("*/", li + 2)
+                li = (end_c + 2) if end_c != -1 else ln
+                continue
+            if lc == '"':
+                lin_str = True
+                li += 1
+                continue
+            if lc in "{[":
+                ldepth += 1
+                last_tok_end = li + 1
+                last_tok_ch = lc
+                li += 1
+                continue
+            if lc in "}]":
+                if lc == "}" and ldepth == 1:
+                    close_brace = li
+                    break
+                ldepth -= 1
+                last_tok_end = li + 1
+                last_tok_ch = lc
+                li += 1
+                continue
+            if lc not in " \t\r\n":
+                last_tok_end = li + 1
+                last_tok_ch = lc
+            li += 1
+
+        if close_brace == -1:
+            raise ValueError("Missing closing '}' in root JSONC object")
+
+        prefix = text[:close_brace]
+        suffix = text[close_brace:]
+        if last_tok_end > 0 and last_tok_ch not in ("{", ","):
+            prefix = prefix[:last_tok_end] + "," + prefix[last_tok_end:]
+        before = prefix.rstrip()
         added_lines = [
             f'  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}'
             for k, v in remaining.items()
         ]
         sep = "\n" if not before.endswith("\n") else ""
-        text = before + sep + ",\n".join(added_lines) + "\n}\n"
+        text = before + sep + ",\n".join(added_lines) + "\n" + suffix
 
     if not text.endswith("\n"):
         text += "\n"
@@ -636,7 +675,7 @@ def cmd_status(_args: argparse.Namespace) -> int:
                 "[!] OS Reduced-Motion is ACTIVE (Windows system animations off): "
                 "themes with Motion=ON will pause animations. Run 'motion always' or 'scene cinema' to keep wallpapers animating."
             )
-        elif motions_seen == {"ALWAYS"}:
+        elif "ALWAYS" in motions_seen:
             print("[i] OS Reduced-Motion is ACTIVE (Windows system animations off) -> Motion=ALWAYS keeps wallpaper animations active.")
     return 0
 
@@ -646,7 +685,7 @@ def cmd_opacity(args: argparse.Namespace) -> int:
         "rich": (1, 1),
         "standard": (1, 0.9),
         "subtle": (0.55, 0.45),
-        "chat-off": ("keep_or_default", None),
+        "chat-off": (1, None),
         "all-off": (None, None),
     }
     h_spec, c_spec = presets[args.preset]
@@ -656,12 +695,12 @@ def cmd_opacity(args: argparse.Namespace) -> int:
     for tid in targets:
         data, hdr = load_theme(tid)
         prefix = THEME_ASSET_PREFIX[tid]
-        wp = data.setdefault("wallpapers", {})
+        wp = data.get("wallpapers")
+        if not isinstance(wp, dict):
+            wp = {}
+            data["wallpapers"] = wp
         if h_spec is None:
             wp.pop("home", None)
-        elif h_spec == "keep_or_default":
-            if "home" not in wp:
-                wp["home"] = {"src": f"assets/{prefix}-home.svg", "rendering": "auto", "opacity": 1}
         else:
             wp["home"] = {"src": f"assets/{prefix}-home.svg", "rendering": "auto", "opacity": h_spec}
         if c_spec is None:
@@ -771,7 +810,7 @@ def build_studio_html() -> str:
             "chatUri": f"data:image/svg+xml;base64,{c_b64}",
         })
     charms = parse_charms()
-    payload_json = json.dumps({"themes": bundle_themes, "charms": charms}, ensure_ascii=False)
+    payload_json = json.dumps({"themes": bundle_themes, "charms": charms}, ensure_ascii=False).replace("<", "\\u003c")
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -895,7 +934,22 @@ function update() {{
   const cmd = `python scripts/lucky_ctl.py scene ${{st.scene}} --theme ${{st.tid}}`;
   const cb = document.getElementById("cmdBox");
   cb.textContent = cmd;
-  cb.onclick = () => {{ navigator.clipboard.writeText(cmd); cb.textContent = "已复制: " + cmd; setTimeout(() => cb.textContent = cmd, 1400); }};
+  cb.onclick = () => {{
+    const done = (ok) => {{ cb.textContent = (ok ? "已复制: " : "请手动复制: ") + cmd; setTimeout(() => cb.textContent = cmd, 1600); }};
+    const fallback = () => {{
+      try {{
+        const ta = document.createElement("textarea");
+        ta.value = cmd; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        done(ok);
+      }} catch (_) {{ done(false); }}
+    }};
+    if (navigator.clipboard && navigator.clipboard.writeText) {{
+      navigator.clipboard.writeText(cmd).then(() => done(true)).catch(fallback);
+    }} else {{ fallback(); }}
+  }};
 }}
 update();
 </script>
@@ -1328,6 +1382,32 @@ def validate_svg_file(
         unused_crests = sorted(defined_crests - used_crests)
         if unused_crests:
             errors.append(f"{sf.name}: unused crest defs {unused_crests}")
+        # Verify crest groups are not accidentally nested inside low-opacity orbit/arch groups
+        def _audit_svg_tree(el: ET.Element, anc_op: float, in_orbit: bool) -> None:
+            tag = el.tag.rsplit("}", 1)[-1]
+            if tag == "defs":
+                return
+            cls_tokens = set(el.attrib.get("class", "").split())
+            if in_orbit and "chat-side-crest" in cls_tokens:
+                errors.append(f"{sf.name}: chat-side-crest nested inside chat-side-orbit (misplaced </g>)")
+            cur_op = anc_op
+            if "opacity" in el.attrib:
+                try:
+                    cur_op *= float(el.attrib["opacity"])
+                except ValueError:
+                    pass
+            if tag == "use":
+                href = el.attrib.get("href") or el.attrib.get("{http://www.w3.org/1999/xlink}href") or ""
+                if href.startswith("#crest-") and cur_op < 0.35:
+                    errors.append(
+                        f"{sf.name}: {href} effective ancestor opacity {cur_op:.2f} < 0.35 (misplaced </g> nesting)"
+                    )
+            next_orbit = in_orbit or ("chat-side-orbit" in cls_tokens)
+            for child in el:
+                _audit_svg_tree(child, cur_op, next_orbit)
+
+        _audit_svg_tree(root_el, 1.0, False)
+
         # Verify balanced CSS braces inside <style>
         style_m = re.search(r"<style>([\s\S]*?)</style>", raw)
         if style_m and style_m.group(1).count("{") != style_m.group(1).count("}"):
@@ -1573,6 +1653,14 @@ def cmd_validate(args: argparse.Namespace) -> int:
     else:
         entries = []
         errors.append("missing world-charms.md")
+
+    if strict_release and not errors:
+        studio_file = DOCS_DIR / "studio.html"
+        if not studio_file.is_file():
+            errors.append("docs/studio.html missing (run 'python scripts/lucky_ctl.py studio')")
+        else:
+            if read_utf8_text(studio_file) != build_studio_html():
+                errors.append("docs/studio.html out of sync with current themes/SVGs (run 'python scripts/lucky_ctl.py studio')")
 
     print(f"Themes: {len(theme_files)} | Charms: {len(entries)} | Errors: {len(errors)} | Warnings: {len(warnings)}")
     for e in errors:

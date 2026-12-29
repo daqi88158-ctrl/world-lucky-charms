@@ -36,7 +36,7 @@
     }
     /* LUCKY-ANIM-HOOK */
     @media (prefers-reduced-motion: reduce) {
-      /* LUCKY-PRM-ALWAYS */ .dust-a, .dust-b, .dust-c { opacity: 0.45; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
   <defs>
@@ -169,14 +169,14 @@
         <g transform="translate(86, 286) scale(0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
         <g transform="translate(86, 738) scale(0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
         <g transform="translate(114, 380) scale(0.76)" class="breathe"><use href="#astro-cross"/></g>
-        <g transform="translate(114, 670) scale(0.76)" class="breathe-slow"><use href="#astro-cross"/>
+        <g transform="translate(114, 670) scale(0.76)" class="breathe-slow"><use href="#astro-cross"/></g>
         </g>
-        <g class="chat-side-crest" opacity="0.46">
-        <g transform="translate(66, 94) scale(0.86)"><g class="float-a"><use href="#crest-panchang"/></g>
+        <g class="chat-side-crest" opacity="0.58">
+        <g transform="translate(66, 94) scale(0.86)"><g class="float-a"><use href="#crest-panchang"/></g></g>
         <g transform="translate(68, 476) scale(0.78)"><g class="float-b"><use href="#crest-crane"/></g></g>
         <g transform="translate(66, 806) scale(0.86)"><g class="float-c"><use href="#crest-clover"/></g></g>
         </g>
-        <g class="chat-side-crest" opacity="0.56">
+        <g class="chat-side-crest" opacity="0.66">
         <g transform="translate(182, 114) scale(0.68)"><g class="star-a"><use href="#star4"/></g></g>
         <g transform="translate(178, 476) scale(0.58)"><g class="star-c"><use href="#star4"/></g></g>
         <g transform="translate(182, 892) scale(0.68)"><g class="star-b"><use href="#star4"/></g></g>
@@ -186,8 +186,6 @@
         <circle cx="74" cy="706" r="1.6" fill="#FCEBB6" class="dust-a"/>
         <circle cx="152" cy="810" r="1.8" fill="#FCEBB6" class="dust-c"/>
         </g>
-      </g>
-    </g>
   </svg>
 
   <!-- Right Wing: edge-pinned to xMax so object-cover never crops crests in split-screen -->
@@ -203,14 +201,14 @@
         <g transform="translate(1414, 286) scale(-0.66, 0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
         <g transform="translate(1414, 738) scale(-0.66, 0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
         <g transform="translate(1386, 380) scale(0.76)" class="breathe-slow"><use href="#astro-cross"/></g>
-        <g transform="translate(1386, 670) scale(0.76)" class="breathe"><use href="#astro-cross"/>
+        <g transform="translate(1386, 670) scale(0.76)" class="breathe"><use href="#astro-cross"/></g>
         </g>
-        <g class="chat-side-crest" opacity="0.46">
-        <g transform="translate(1331, 94) scale(0.86)"><g class="float-b"><use href="#crest-nazar"/></g>
+        <g class="chat-side-crest" opacity="0.58">
+        <g transform="translate(1331, 94) scale(0.86)"><g class="float-b"><use href="#crest-nazar"/></g></g>
         <g transform="translate(1338, 476) scale(0.78)"><g class="float-c"><use href="#crest-astrolabe"/></g></g>
         <g transform="translate(1331, 806) scale(0.86)"><g class="float-a"><use href="#crest-lotus"/></g></g>
         </g>
-        <g class="chat-side-crest" opacity="0.56">
+        <g class="chat-side-crest" opacity="0.66">
         <g transform="translate(1318, 114) scale(0.68)"><g class="star-b"><use href="#star4"/></g></g>
         <g transform="translate(1322, 476) scale(0.58)"><g class="star-a"><use href="#star4"/></g></g>
         <g transform="translate(1318, 892) scale(0.68)"><g class="star-c"><use href="#star4"/></g></g>
@@ -220,7 +218,5 @@
         <circle cx="1426" cy="706" r="1.6" fill="#EB6E5C" class="dust-b"/>
         <circle cx="1348" cy="810" r="1.8" fill="#4DA3E0" class="dust-a"/>
         </g>
-      </g>
-    </g>
   </svg>
 </svg>

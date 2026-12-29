@@ -1,7 +1,7 @@
 {
-  // World Lucky Charms v2.3.0 — 爱琴蓝眼 · 地中海守护 (Aegean Nazar)
-  "id": "aegean-nazar",
-  "label": "爱琴蓝眼 · 地中海守护",
+  // World Lucky Charms v2.4.0 — 深海钴蓝 (Aegean Nazar)
+  "id": "dark-3-blue",
+  "label": "深海钴蓝",
   "mode": "dark",
   "seeds": {
     "background": "#0E1726",
@@ -52,7 +52,7 @@
     "chat": {
       "src": "assets/aegean-chat.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.9
     }
   }
 }

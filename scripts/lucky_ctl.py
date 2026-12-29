@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""World Lucky Charms (v2.3.0) — Deterministic Plugin Control & Validation CLI.
+"""World Lucky Charms (v2.4.0) — Deterministic Plugin Control & Validation CLI.
 
 Zero external dependencies (Python 3 stdlib only).
 Subcommands:
   status                                  Inspect all 5 themes, opacity, motion, CLI sync & WCAG health
+  scene <focus|cinema|zen|night> [--theme ID] One-command work-mode preset (opacity + motion)
   opacity <preset> [--theme ID]           Presets: rich | standard | subtle | chat-off | all-off
-  motion <on|off> [--theme ID]            Toggle SVG animations while keeping prefers-reduced-motion
+  motion <on|always|off> [--theme ID]     Toggle SVG animations while keeping prefers-reduced-motion
   export-cli [--theme ID] [--apply-adaptive] Export native JSON themes to Antigravity CLI (& optional adaptive mode)
-  draw [--date|--random|--country|--list] [--pretty] Draw or list cultural lucky charms from 28-country database
+  draw [--date|--random] [--country|--theme] [--list] [--pretty] Draw or list cultural lucky charms from 28-country database
   palette [--theme ID] [--format FMT]     Audit full UI & 18-token syntax WCAG contrast ratios
-  adaptive [--dark ID] [--light ID]       Generate follow-system dark/light pair sharing one preset label
   validate                                Run strict 0-error/0-warning theme, SVG, CLI bundle & manifest audit
 """
 
@@ -23,6 +23,7 @@ import random
 import re
 import sys
 import tempfile
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -36,26 +37,31 @@ CLI_ROOT_DIR = Path.home() / ".gemini" / "antigravity-cli"
 CLI_THEMES_DIR = CLI_ROOT_DIR / "themes"
 CLI_SETTINGS_PATH = CLI_ROOT_DIR / "settings.json"
 
+THEME_ORDER = (
+    "dark-1-gold",
+    "dark-2-green",
+    "dark-3-blue",
+    "light-1-warm",
+    "light-2-cool",
+)
+
 THEME_ASSET_PREFIX = {
-    "gilded-midnight": "midnight",
-    "auspicious-ivory": "ivory",
-    "emerald-clover": "emerald",
-    "aegean-nazar": "aegean",
-    "nordic-mist": "nordic",
+    "dark-1-gold": "midnight",
+    "dark-2-green": "emerald",
+    "dark-3-blue": "aegean",
+    "light-1-warm": "ivory",
+    "light-2-cool": "nordic",
 }
 
-ADAPTIVE_LABEL = "寰宇纳福 · 日夜自适应"
-ADAPTIVE_IDS = {"dark": "lucky-auto-dark", "light": "lucky-auto-light"}
-ADAPTIVE_DEFAULT_SOURCES = {"dark": "gilded-midnight", "light": "auspicious-ivory"}
-ADAPTIVE_SOURCE_RE = re.compile(r"source=([a-z0-9-]+)")
-
-THEME_ORDER = (
-    "gilded-midnight",
-    "auspicious-ivory",
-    "emerald-clover",
-    "aegean-nazar",
-    "nordic-mist",
-)
+LEGACY_THEME_ALIASES = {
+    "gilded-midnight": "dark-1-gold",
+    "emerald-clover": "dark-2-green",
+    "aegean-nazar": "dark-3-blue",
+    "auspicious-ivory": "light-1-warm",
+    "nordic-mist": "light-2-cool",
+    "lucky-auto-dark": "dark-1-gold",
+    "lucky-auto-light": "light-1-warm",
+}
 
 OFFICIAL_SYNTAX_KEYS = {
     "comment", "punctuation", "property", "deleted", "inserted", "tag",
@@ -63,12 +69,26 @@ OFFICIAL_SYNTAX_KEYS = {
     "variable", "attrValue", "keyword", "function", "className", "regex",
 }
 
+REQUIRED_OPAQUE_SEEDS = (
+    "background", "sidebar", "sidebarStrong", "card", "cardStrong",
+    "foreground", "primary", "primaryForeground", "codeForeground",
+    "link", "success", "warning", "error",
+)
+
+REQUIRED_ALPHA_OR_HEX_SEEDS = (
+    "cardBorder",
+)
+
+OPTIONAL_HEX_SEEDS = (
+    "homeGlow", "border", "borderStrong", "cardBorderStrong",
+)
+
 RESERVED_LABELS = {
-    "both": {"Default", "Catppuccin", "Everforest", "Gruvbox Material"},
-    "light": {"Default Light", "Legacy Light", "One Light", "Solarized Light"},
+    "both": {"default", "catppuccin", "everforest", "gruvbox material"},
+    "light": {"default light", "legacy light", "one light", "solarized light"},
     "dark": {
-        "Default Dark", "Legacy Dark", "Dracula", "Monokai", "Nord",
-        "One Dark Pro", "Solarized Dark", "Tokyo Night", "Vesper",
+        "default dark", "legacy dark", "dracula", "monokai", "nord",
+        "one dark pro", "solarized dark", "tokyo night", "vesper",
     },
 }
 
@@ -92,16 +112,9 @@ CHARM_SEARCH_ALIASES = {
 
 ANIM_HOOK_ON = "/* LUCKY-ANIM-HOOK */"
 ANIM_HOOK_OFF = "/* LUCKY-ANIM-HOOK-OFF */ *, *::before, *::after { animation: none !important; }"
-PRM_BLOCK_STD = (
-    "@media (prefers-reduced-motion: reduce) {\n"
-    "      *, *::before, *::after { animation: none !important; transition: none !important; }\n"
-    "    }"
-)
-PRM_BLOCK_ALWAYS = (
-    "@media (prefers-reduced-motion: reduce) {\n"
-    "      /* LUCKY-PRM-ALWAYS */ .dust-a, .dust-b, .dust-c { opacity: 0.45; }\n"
-    "    }"
-)
+PRM_STD_INNER = "*, *::before, *::after { animation: none !important; transition: none !important; }"
+PRM_ALWAYS_INNER = "/* LUCKY-PRM-ALWAYS */ .dust-a, .dust-b, .dust-c { opacity: 0.45; }"
+PRM_REGEX = re.compile(r"@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{[^}]*\}")
 
 
 def configure_utf8_stdio() -> None:
@@ -114,8 +127,38 @@ def configure_utf8_stdio() -> None:
                 pass
 
 
+def is_within_root(target: Path, root: Path) -> bool:
+    """True iff target resolves inside root (immune to sibling-prefix traversal)."""
+    try:
+        target.resolve().relative_to(root.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def display_width(text: str) -> int:
+    """Compute East Asian terminal column display width."""
+    return sum(2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1 for ch in text)
+
+
+def pad_display(text: str, width: int) -> str:
+    """Right-pad string with ASCII spaces to exact terminal column width."""
+    pad = max(0, width - display_width(text))
+    return text + (" " * pad)
+
+
+def read_utf8_text(path: Path) -> str:
+    """Read UTF-8 text while transparently stripping any Windows UTF-8 BOM."""
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise SystemExit(f"[ERROR] Cannot read '{path}': {exc}") from exc
+
+
 def strip_jsonc(text: str) -> str:
-    """Strip // line/inline comments, /* block comments */, and trailing commas while preserving strings."""
+    """Strip UTF-8 BOM, // comments, /* block comments */, and trailing commas while preserving strings."""
+    if text.startswith("\ufeff"):
+        text = text[1:]
     out: list[str] = []
     i = 0
     n = len(text)
@@ -143,9 +186,15 @@ def strip_jsonc(text: str) -> str:
                 i += 1
         elif ch == "/" and i + 1 < n and text[i + 1] == "*":
             i += 2
-            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+            closed = False
+            while i + 1 < n:
+                if text[i] == "*" and text[i + 1] == "/":
+                    i += 2
+                    closed = True
+                    break
                 i += 1
-            i += 2
+            if not closed:
+                raise ValueError("Unterminated /* block comment in JSONC")
         else:
             out.append(ch)
             i += 1
@@ -187,31 +236,209 @@ def strip_jsonc(text: str) -> str:
 
 
 def extract_header_comment(text: str) -> str:
-    m = re.search(r"(?m)^\s*(//.*)$", text)
-    return m.group(1) if m else ""
+    """Extract only a genuine top-of-file // header comment (before the first JSON property)."""
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    m = re.match(r"^\s*(?:\{\s*)?(//[^\r\n]*)", text)
+    return m.group(1).strip() if m else ""
+
+
+def patch_jsonc_top_level_strings(raw_text: str, updates: dict[str, str]) -> str:
+    """Update or insert top-level string keys in a JSONC object without destroying user comments."""
+    if raw_text.startswith("\ufeff"):
+        raw_text = raw_text[1:]
+    if not raw_text.strip():
+        return json.dumps(updates, indent=2, ensure_ascii=False) + "\n"
+
+    # Validate existing JSONC first
+    parsed = json.loads(strip_jsonc(raw_text))
+    if not isinstance(parsed, dict):
+        raise ValueError("Root JSONC value is not an object")
+
+    text = raw_text
+    remaining = dict(updates)
+
+    # Scan top-level keys outside comments/strings to replace existing string/primitive values in place
+    i = 0
+    depth = 0
+    in_str = False
+    escape = False
+    replacements: list[tuple[int, int, str]] = []
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            i += 2
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end_c = text.find("*/", i + 2)
+            i = (end_c + 2) if end_c != -1 else n
+            continue
+        if ch in "{[":
+            depth += 1
+            i += 1
+            continue
+        if ch in "}]":
+            depth -= 1
+            i += 1
+            continue
+        if ch == '"' and depth == 1:
+            # Parse JSON string literal (potential key)
+            j = i + 1
+            esc = False
+            while j < n:
+                if esc:
+                    esc = False
+                elif text[j] == "\\":
+                    esc = True
+                elif text[j] == '"':
+                    break
+                j += 1
+            key_literal = text[i : j + 1]
+            try:
+                key_name = json.loads(key_literal)
+            except Exception:
+                key_name = None
+            k = j + 1
+            while k < n and text[k] in " \t\r\n":
+                k += 1
+            if k < n and text[k] == ":" and key_name in remaining:
+                v_start = k + 1
+                while v_start < n and text[v_start] in " \t\r\n":
+                    v_start += 1
+                # Determine end of value at depth 1
+                v_end = v_start
+                v_depth = 0
+                v_str = False
+                v_esc = False
+                while v_end < n:
+                    vc = text[v_end]
+                    if v_str:
+                        if v_esc:
+                            v_esc = False
+                        elif vc == "\\":
+                            v_esc = True
+                        elif vc == '"':
+                            v_str = False
+                        v_end += 1
+                        continue
+                    if vc == '"':
+                        v_str = True
+                        v_end += 1
+                        continue
+                    if vc in "{[":
+                        v_depth += 1
+                    elif vc in "}]":
+                        if v_depth == 0:
+                            break
+                        v_depth -= 1
+                    elif vc == "," and v_depth == 0:
+                        break
+                    elif vc == "/" and v_end + 1 < n and text[v_end + 1] in "/*" and v_depth == 0:
+                        break
+                    elif vc in "\r\n" and v_depth == 0:
+                        break
+                    v_end += 1
+                while v_end > v_start and text[v_end - 1] in " \t":
+                    v_end -= 1
+                new_val = json.dumps(remaining.pop(key_name), ensure_ascii=False)
+                replacements.append((v_start, v_end, new_val))
+                i = v_end
+                continue
+            i = j + 1
+            continue
+        i += 1
+
+    for start_idx, end_idx, new_val in reversed(replacements):
+        text = text[:start_idx] + new_val + text[end_idx:]
+
+    if remaining:
+        # Find final closing '}' outside comments/strings
+        close_brace = text.rfind("}")
+        before = text[:close_brace].rstrip()
+        # Check whether the last meaningful token before '}' needs a comma
+        stripped_before = strip_jsonc(text[:close_brace]).rstrip()
+        needs_comma = len(stripped_before) > 1 and not stripped_before.endswith("{") and not before.endswith(",")
+        # Beware if `before` ends with a `// line comment`! Put comma before that trailing comment or on previous value.
+        if needs_comma:
+            # Find last non-comment character in `text[:close_brace]` using stripped position check
+            last_line = before.splitlines()[-1] if before.splitlines() else ""
+            if "//" in last_line and not last_line.lstrip().startswith("//"):
+                c_pos = before.rfind("//")
+                before = before[:c_pos].rstrip() + ", " + before[c_pos:]
+            elif last_line.lstrip().startswith("//"):
+                # Insert comma at end of last real property by falling back to clean insertion if needed
+                lines = before.splitlines()
+                idx = len(lines) - 1
+                while idx >= 0 and (not lines[idx].strip() or lines[idx].lstrip().startswith("//")):
+                    idx -= 1
+                if idx >= 0 and not lines[idx].rstrip().endswith((",", "{")):
+                    lines[idx] = lines[idx].rstrip() + ","
+                before = "\n".join(lines)
+            else:
+                before = before + ","
+        added_lines = [
+            f'  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}'
+            for k, v in remaining.items()
+        ]
+        sep = "\n" if not before.endswith("\n") else ""
+        text = before + sep + ",\n".join(added_lines) + "\n}\n"
+
+    if not text.endswith("\n"):
+        text += "\n"
+    verified = json.loads(strip_jsonc(text))
+    for k, v in updates.items():
+        if verified.get(k) != v:
+            raise ValueError(f"Post-merge verification failed for key '{k}'")
+    return text
 
 
 def atomic_write_text(path: Path, content: str) -> None:
-    """Atomically write UTF-8 LF text via temp file + os.replace."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
-    tmp_path = Path(tmp_name)
+    """Atomically write UTF-8 LF text via temp file + os.replace with clean permission handling."""
+    tmp_path: Path | None = None
     try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+        tmp_path = Path(tmp_name)
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
         os.replace(tmp_path, path)
-    except Exception:
-        try:
-            tmp_path.unlink(missing_ok=True)
-        except Exception:
-            pass
-        raise
+    except OSError as exc:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        raise SystemExit(
+            f"[ERROR] Cannot write to '{path}': {exc}. "
+            "If this plugin is installed in a read-only directory, run from a writable clone."
+        ) from exc
+
+
+def normalize_theme_id(theme_id: str) -> str:
+    tid = theme_id.strip()
+    return LEGACY_THEME_ALIASES.get(tid, tid)
 
 
 def load_theme(theme_id: str) -> tuple[dict, str]:
-    path = THEMES_DIR / f"{theme_id}.json"
-    raw = path.read_text(encoding="utf-8")
-    return json.loads(strip_jsonc(raw)), extract_header_comment(raw)
+    tid = normalize_theme_id(theme_id)
+    path = THEMES_DIR / f"{tid}.json"
+    raw = read_utf8_text(path)
+    try:
+        return json.loads(strip_jsonc(raw)), extract_header_comment(raw)
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"[ERROR] Invalid JSONC in '{path}': {exc}") from exc
 
 
 def format_theme_json(data: dict, header_comment: str = "") -> str:
@@ -223,28 +450,39 @@ def format_theme_json(data: dict, header_comment: str = "") -> str:
 
 
 def save_theme(theme_id: str, data: dict, header_comment: str = "") -> None:
-    path = THEMES_DIR / f"{theme_id}.json"
+    tid = normalize_theme_id(theme_id)
+    path = THEMES_DIR / f"{tid}.json"
     payload = format_theme_json(data, header_comment)
     atomic_write_text(path, payload)
 
 
 def resolve_themes(theme_arg: str) -> list[str]:
-    all_ids = sorted(THEME_ASSET_PREFIX.keys())
+    all_ids = list(THEME_ORDER)
     if not theme_arg or theme_arg == "all":
         return all_ids
-    if theme_arg not in THEME_ASSET_PREFIX:
+    tid = normalize_theme_id(theme_arg)
+    if tid not in THEME_ASSET_PREFIX:
         raise SystemExit(f"Unknown theme '{theme_arg}'. Available: {', '.join(all_ids)}")
-    return [theme_arg]
+    return [tid]
+
+
+def expand_hex(hex_color: str) -> str:
+    h = hex_color.strip().lstrip("#")
+    if len(h) == 3:
+        return "#" + "".join(c * 2 for c in h).upper()
+    if len(h) == 4:
+        return "#" + "".join(c * 2 for c in h).upper()
+    return "#" + h.upper()
 
 
 def blend_rgba_over_rgb(fg_hex: str, bg_hex: str) -> str:
-    """Alpha-composite an #rrggbbaa color over an opaque #rrggbb background."""
-    fh = fg_hex.lstrip("#")
-    bh = bg_hex.lstrip("#")
+    """Alpha-composite an #rgb/#rgba/#rrggbb/#rrggbbaa color over an opaque background."""
+    fh = expand_hex(fg_hex).lstrip("#")
+    bh = expand_hex(bg_hex).lstrip("#")[:6]
     if len(fh) == 6:
-        return f"#{fh.upper()}"
+        return f"#{fh}"
     if len(fh) != 8 or len(bh) != 6:
-        return fg_hex[:7]
+        return f"#{fh[:6]}"
     fr, fg, fb, fa = int(fh[0:2], 16), int(fh[2:4], 16), int(fh[4:6], 16), int(fh[6:8], 16) / 255.0
     br, bg, bb = int(bh[0:2], 16), int(bh[2:4], 16), int(bh[4:6], 16)
     r = round(fr * fa + br * (1.0 - fa))
@@ -254,10 +492,7 @@ def blend_rgba_over_rgb(fg_hex: str, bg_hex: str) -> str:
 
 
 def lum(hex_color: str) -> float:
-    h = hex_color.lstrip("#")
-    if len(h) == 3:
-        h = "".join(c * 2 for c in h)
-    h = h[:6]
+    h = expand_hex(hex_color).lstrip("#")[:6]
     r, g, b = (int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
     lin = lambda v: v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
     return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
@@ -290,10 +525,11 @@ def build_cli_theme_dict(data: dict) -> dict:
     s = data["seeds"]
     syn = data["syntax"]
     bg = s["background"]
-    is_light = data["mode"].lower() == "light"
+    is_light = str(data.get("mode", "dark")).lower() == "light"
+    label = str(data.get("label", data.get("id", "Custom")))
     border_hex = blend_rgba_over_rgb(s["cardBorder"], bg)
     return {
-        "name": f"World Lucky - {data['label']}",
+        "name": f"World Lucky - {label}",
         "base": "light" if is_light else "dark",
         "light": is_light,
         "paintScreen": True,
@@ -334,91 +570,40 @@ def build_cli_theme_dict(data: dict) -> dict:
     }
 
 
-def build_adaptive_theme(source_id: str, mode: str) -> tuple[dict, str]:
-    """Derive a follow-system theme that shares ADAPTIVE_LABEL across dark/light modes."""
-    src, _ = load_theme(source_id)
-    if src["mode"].lower() != mode:
-        raise SystemExit(f"Adaptive {mode} source '{source_id}' must be a {mode} theme (got mode={src['mode']}).")
-    data = {
-        "id": ADAPTIVE_IDS[mode],
-        "label": ADAPTIVE_LABEL,
-        "mode": mode,
-        "seeds": src["seeds"],
-        "syntax": src["syntax"],
-        "wallpapers": src.get("wallpapers", {}),
-    }
-    header = f"// World Lucky Charms — 日夜自适应 ({mode}) · source={source_id} · 由 lucky_ctl.py adaptive 自动生成，请勿手改"
-    return data, header
-
-
-def current_adaptive_sources() -> dict[str, str]:
-    sources = dict(ADAPTIVE_DEFAULT_SOURCES)
-    for mode, aid in ADAPTIVE_IDS.items():
-        path = THEMES_DIR / f"{aid}.json"
-        if path.is_file():
-            m = ADAPTIVE_SOURCE_RE.search(extract_header_comment(path.read_text(encoding="utf-8")))
-            if m and m.group(1) in THEME_ASSET_PREFIX:
-                sources[mode] = m.group(1)
-    return sources
-
-
-def sync_adaptive(dark: str | None = None, light: str | None = None) -> dict[str, str]:
-    sources = current_adaptive_sources()
-    if dark:
-        sources["dark"] = dark
-    if light:
-        sources["light"] = light
-    for mode, sid in sources.items():
-        if sid not in THEME_ASSET_PREFIX:
-            raise SystemExit(f"Unknown adaptive {mode} source '{sid}'.")
-    staged = []
-    for mode, sid in sources.items():
-        data, header = build_adaptive_theme(sid, mode)
-        staged.append((THEMES_DIR / f"{ADAPTIVE_IDS[mode]}.json", format_theme_json(data, header)))
-    for path, payload in staged:
-        atomic_write_text(path, payload)
-    return sources
-
-
-def cmd_adaptive(args: argparse.Namespace) -> int:
-    sources = sync_adaptive(args.dark, args.light)
-    print(f"[OK] 「{ADAPTIVE_LABEL}」: dark={sources['dark']} | light={sources['light']}")
-    print("     在 Settings > Appearance 把外观模式设为跟随系统(System)，Preset 选「" + ADAPTIVE_LABEL + "」即可随系统亮暗自动切换。")
-    return 0
+def detect_svg_motion_state(raw: str) -> str:
+    off = "LUCKY-ANIM-HOOK-OFF" in raw
+    alw = "LUCKY-PRM-ALWAYS" in raw
+    if off and not alw:
+        return "OFF"
+    if not off and alw:
+        return "ALWAYS"
+    if not off and not alw and "LUCKY-ANIM-HOOK" in raw:
+        return "ON"
+    return "MIXED"
 
 
 def cmd_status(_args: argparse.Namespace) -> int:
-    print(f"{'Theme ID':<18} {'Mode':<6} {'Home Op':<8} {'Chat Op':<8} {'Motion':<7} {'CLI':<5} {'Card':<8} {'Body AAA':<9} {'Min AA'}")
-    print("-" * 92)
-    for tid in sorted(THEME_ASSET_PREFIX.keys()):
+    print(
+        f"{'Theme ID':<15} {'Label':<10} {'Mode':<6} {'Home Op':<8} {'Chat Op':<8} "
+        f"{'Motion':<7} {'CLI':<5} {'Card':<8} {'Body AAA':<9} {'Min AA'}"
+    )
+    print("-" * 98)
+    for tid in THEME_ORDER:
         data, _ = load_theme(tid)
         wp = data.get("wallpapers", {})
-        h_op = str(wp["home"]["opacity"]) if "home" in wp else "OFF"
-        c_op = str(wp["chat"]["opacity"]) if "chat" in wp else "OFF"
+        h_op = str(wp["home"].get("opacity", 1)) if isinstance(wp.get("home"), dict) else "OFF"
+        c_op = str(wp["chat"].get("opacity", 1)) if isinstance(wp.get("chat"), dict) else "OFF"
         prefix = THEME_ASSET_PREFIX[tid]
-        h_raw = (ASSETS_DIR / f"{prefix}-home.svg").read_text(encoding="utf-8")
-        c_raw = (ASSETS_DIR / f"{prefix}-chat.svg").read_text(encoding="utf-8")
-        h_off = "LUCKY-ANIM-HOOK-OFF" in h_raw
-        c_off = "LUCKY-ANIM-HOOK-OFF" in c_raw
-        h_alw = "LUCKY-PRM-ALWAYS" in h_raw
-        c_alw = "LUCKY-PRM-ALWAYS" in c_raw
-        if h_off and c_off:
-            motion = "OFF"
-        elif not h_off and not c_off and h_alw and c_alw:
-            motion = "ALWAYS"
-        elif not h_off and not c_off and not h_alw and not c_alw:
-            motion = "ON"
-        else:
-            motion = "MIXED"
+        h_state = detect_svg_motion_state(read_utf8_text(ASSETS_DIR / f"{prefix}-home.svg"))
+        c_state = detect_svg_motion_state(read_utf8_text(ASSETS_DIR / f"{prefix}-chat.svg"))
+        motion = h_state if h_state == c_state else "MIXED"
         cli_synced = "YES" if (CLI_THEMES_DIR / f"world-lucky-{tid}.json").is_file() else "NO"
         body_cr, min_cr = theme_min_cr(data)
+        label_col = pad_display(str(data.get("label", tid)), 10)
         print(
-            f"{tid:<18} {data['mode']:<6} {h_op:<8} {c_op:<8} {motion:<7} {cli_synced:<5} "
-            f"{data['seeds']['card']:<8} {body_cr:>5.2f}:1   {min_cr:>4.2f}:1"
+            f"{tid:<15} {label_col} {str(data.get('mode', 'dark')):<6} {h_op:<8} {c_op:<8} "
+            f"{motion:<7} {cli_synced:<5} {data['seeds']['card']:<8} {body_cr:>5.2f}:1   {min_cr:>4.2f}:1"
         )
-    src = current_adaptive_sources()
-    print("-" * 92)
-    print(f"Adaptive 「{ADAPTIVE_LABEL}」: dark={src['dark']} | light={src['light']}")
     return 0
 
 
@@ -454,8 +639,36 @@ def cmd_opacity(args: argparse.Namespace) -> int:
     for tid, payload, wp_keys in staged:
         atomic_write_text(THEMES_DIR / f"{tid}.json", payload)
         print(f"[OK] {tid}: preset={args.preset} -> wallpapers={wp_keys}")
-    sync_adaptive()
     return 0
+
+
+def apply_motion_to_svg(raw: str, mode: str, filename: str) -> str:
+    prm_std_block = f"@media (prefers-reduced-motion: reduce) {{\n      {PRM_STD_INNER}\n    }}"
+    prm_always_block = f"@media (prefers-reduced-motion: reduce) {{\n      {PRM_ALWAYS_INNER}\n    }}"
+
+    if not PRM_REGEX.search(raw):
+        raise SystemExit(f"[ERROR] {filename}: missing @media (prefers-reduced-motion: reduce) block.")
+    if ANIM_HOOK_ON not in raw and ANIM_HOOK_OFF not in raw:
+        raise SystemExit(f"[ERROR] {filename}: missing LUCKY-ANIM-HOOK marker.")
+
+    updated = raw
+    if mode == "off":
+        updated = PRM_REGEX.sub(prm_std_block, updated, count=1)
+        if ANIM_HOOK_OFF not in updated:
+            updated = updated.replace(ANIM_HOOK_ON, ANIM_HOOK_OFF, 1)
+    elif mode == "on":
+        updated = updated.replace(ANIM_HOOK_OFF, ANIM_HOOK_ON, 1)
+        updated = PRM_REGEX.sub(prm_std_block, updated, count=1)
+    else:  # always
+        updated = updated.replace(ANIM_HOOK_OFF, ANIM_HOOK_ON, 1)
+        updated = PRM_REGEX.sub(prm_always_block, updated, count=1)
+
+    expected = mode.upper()
+    actual = detect_svg_motion_state(updated)
+    if actual != expected:
+        raise SystemExit(f"[ERROR] {filename}: failed to transition motion state to {expected} (got {actual}).")
+    ET.fromstring(updated)
+    return updated
 
 
 def cmd_motion(args: argparse.Namespace) -> int:
@@ -467,18 +680,8 @@ def cmd_motion(args: argparse.Namespace) -> int:
         prefix = THEME_ASSET_PREFIX[tid]
         for kind in ("home", "chat"):
             sf = ASSETS_DIR / f"{prefix}-{kind}.svg"
-            raw = sf.read_text(encoding="utf-8")
-            updated = raw
-            if mode == "off":
-                updated = updated.replace(PRM_BLOCK_ALWAYS, PRM_BLOCK_STD)
-                updated = updated.replace(ANIM_HOOK_ON, ANIM_HOOK_OFF) if ANIM_HOOK_OFF not in updated else updated
-            elif mode == "on":
-                updated = updated.replace(ANIM_HOOK_OFF, ANIM_HOOK_ON)
-                updated = updated.replace(PRM_BLOCK_ALWAYS, PRM_BLOCK_STD)
-            else:  # always: run calmly even when OS reduced-motion is enabled
-                updated = updated.replace(ANIM_HOOK_OFF, ANIM_HOOK_ON)
-                updated = updated.replace(PRM_BLOCK_STD, PRM_BLOCK_ALWAYS)
-            ET.fromstring(updated)
+            raw = read_utf8_text(sf)
+            updated = apply_motion_to_svg(raw, mode, sf.name)
             staged.append((sf, updated))
 
     for sf, updated in staged:
@@ -487,9 +690,33 @@ def cmd_motion(args: argparse.Namespace) -> int:
     return 0
 
 
+SCENE_PRESETS = {
+    "cinema": ("standard", "on", "星盘动效完整呈现（首页 100% + 对话双翼 90% + 跟随系统动效）"),
+    "focus": ("chat-off", "off", "深度编码免打扰（对话区 100% 纯净无壁纸 + 静默无动画）"),
+    "night": ("subtle", "off", "深夜低刺激护眼（极淡静谧暗纹 + 静默无动画）"),
+    "zen": ("all-off", "off", "极简录屏/演示模式（全界面纯色零壁纸 + 静默无动画）"),
+}
+
+LEGACY_CLI_FILENAMES = (
+    "world-lucky-gilded-midnight.json",
+    "world-lucky-emerald-clover.json",
+    "world-lucky-aegean-nazar.json",
+    "world-lucky-auspicious-ivory.json",
+    "world-lucky-nordic-mist.json",
+)
+
+
+def cmd_scene(args: argparse.Namespace) -> int:
+    op_preset, mo_state, desc = SCENE_PRESETS[args.preset]
+    cmd_opacity(argparse.Namespace(preset=op_preset, theme=args.theme))
+    cmd_motion(argparse.Namespace(state=mo_state, theme=args.theme))
+    print(f"[OK] Scene '{args.preset}' applied -> {desc}")
+    return 0
+
+
 def cmd_export_cli(args: argparse.Namespace) -> int:
     """Export native Antigravity CLI themes and optionally configure adaptive dark/light settings."""
-    out_dir = Path(args.out_dir).expanduser().resolve() if args.out_dir else CLI_THEMES_DIR
+    out_dir = Path(args.out_dir).expanduser().resolve() if args.out_dir else CLI_THEMES_DIR.resolve()
     targets = list(resolve_themes(args.theme))
 
     dark_label = ""
@@ -498,39 +725,44 @@ def cmd_export_cli(args: argparse.Namespace) -> int:
     merged_settings_payload = ""
 
     if args.apply_adaptive:
-        if args.dark not in THEME_ASSET_PREFIX:
+        if args.out_dir and out_dir != CLI_THEMES_DIR.resolve() and not args.settings_path:
+            raise SystemExit(
+                "[ERROR] Refusing to mutate global CLI settings.json when exporting to a custom --out-dir "
+                "without an explicit --settings-path."
+            )
+        dark_id = normalize_theme_id(args.dark) if args.dark else "dark-1-gold"
+        light_id = normalize_theme_id(args.light) if args.light else "light-1-warm"
+        if dark_id not in THEME_ASSET_PREFIX:
             raise SystemExit(f"Unknown --dark theme '{args.dark}'.")
-        if args.light not in THEME_ASSET_PREFIX:
+        if light_id not in THEME_ASSET_PREFIX:
             raise SystemExit(f"Unknown --light theme '{args.light}'.")
-        dark_data, _ = load_theme(args.dark)
-        light_data, _ = load_theme(args.light)
-        if dark_data["mode"].lower() != "dark":
-            raise SystemExit(f"--dark theme '{args.dark}' must be a dark theme (got mode={dark_data['mode']}).")
-        if light_data["mode"].lower() != "light":
-            raise SystemExit(f"--light theme '{args.light}' must be a light theme (got mode={light_data['mode']}).")
+        dark_data, _ = load_theme(dark_id)
+        light_data, _ = load_theme(light_id)
+        if str(dark_data.get("mode", "")).lower() != "dark":
+            raise SystemExit(f"--dark theme '{dark_id}' must be a dark theme (got mode={dark_data.get('mode')}).")
+        if str(light_data.get("mode", "")).lower() != "light":
+            raise SystemExit(f"--light theme '{light_id}' must be a light theme (got mode={light_data.get('mode')}).")
         dark_label = f"World Lucky - {dark_data['label']}"
         light_label = f"World Lucky - {light_data['label']}"
-        for req_id in (args.dark, args.light):
+        for req_id in (dark_id, light_id):
             if req_id not in targets:
                 targets.append(req_id)
 
         settings_path = Path(args.settings_path).expanduser().resolve() if args.settings_path else CLI_SETTINGS_PATH
-        existing: dict = {}
+        raw_settings = ""
         if settings_path.is_file():
-            raw_settings = settings_path.read_text(encoding="utf-8").strip()
-            if raw_settings:
-                try:
-                    parsed = json.loads(strip_jsonc(raw_settings))
-                except Exception as exc:
-                    raise SystemExit(f"Refusing to overwrite malformed CLI settings at {settings_path}: {exc}")
-                if not isinstance(parsed, dict):
-                    raise SystemExit(f"Refusing to overwrite non-object CLI settings at {settings_path}.")
-                existing = parsed
-        existing["colorScheme"] = "adaptive"
-        existing["darkColorScheme"] = dark_label
-        existing["lightColorScheme"] = light_label
-        merged_settings_payload = json.dumps(existing, indent=2, ensure_ascii=False) + "\n"
-        json.loads(merged_settings_payload)
+            raw_settings = read_utf8_text(settings_path)
+        try:
+            merged_settings_payload = patch_jsonc_top_level_strings(
+                raw_settings,
+                {
+                    "colorScheme": "adaptive",
+                    "darkColorScheme": dark_label,
+                    "lightColorScheme": light_label,
+                },
+            )
+        except Exception as exc:
+            raise SystemExit(f"Refusing to overwrite malformed CLI settings at {settings_path}: {exc}") from exc
 
     staged: list[tuple[Path, str]] = []
     for tid in targets:
@@ -540,10 +772,19 @@ def cmd_export_cli(args: argparse.Namespace) -> int:
         json.loads(payload)
         staged.append((out_dir / f"world-lucky-{tid}.json", payload))
 
-    out_dir.mkdir(parents=True, exist_ok=True)
     for out_path, payload in staged:
         atomic_write_text(out_path, payload)
         print(f"[OK] Exported -> {out_path}")
+
+    # Clean up stale v2.3 legacy CLI theme files so `/theme` picker never shows duplicates
+    for stale_name in LEGACY_CLI_FILENAMES:
+        stale_path = out_dir / stale_name
+        if stale_path.is_file():
+            try:
+                stale_path.unlink()
+                print(f"[OK] Removed legacy CLI theme -> {stale_path.name}")
+            except OSError:
+                pass
 
     if args.apply_adaptive and settings_path is not None:
         atomic_write_text(settings_path, merged_settings_payload)
@@ -552,12 +793,15 @@ def cmd_export_cli(args: argparse.Namespace) -> int:
 
 
 def parse_charms() -> list[dict]:
+    if not CHARMS_MD.is_file():
+        raise SystemExit(f"[ERROR] Missing charms database: {CHARMS_MD}")
     entries = []
-    for line in CHARMS_MD.read_text(encoding="utf-8").splitlines():
+    for line in read_utf8_text(CHARMS_MD).splitlines():
         if not re.match(r"^\|\s*\d+\s*\|", line):
             continue
         cols = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cols) >= 8:
+            raw_tid = cols[7].strip("`")
             entries.append({
                 "id": int(cols[0]),
                 "country": cols[1],
@@ -566,7 +810,7 @@ def parse_charms() -> list[dict]:
                 "origin": cols[4],
                 "meaning": cols[5],
                 "colors": cols[6],
-                "theme_id": cols[7].strip("`"),
+                "theme_id": normalize_theme_id(raw_tid),
             })
     return entries
 
@@ -585,68 +829,98 @@ def format_pretty_charm(item: dict) -> str:
     return "\n".join(lines)
 
 
+def build_dynamic_time_tip(hour: int) -> str:
+    labels = {tid: load_theme(tid)[0]["label"] for tid in THEME_ORDER}
+    if 7 <= hour < 18:
+        return (
+            f"日间自然光时段，适合暖调「{labels['light-1-warm']}」(light-1-warm) "
+            f"或清冷「{labels['light-2-cool']}」(light-2-cool)"
+        )
+    if 18 <= hour < 22:
+        return (
+            f"傍晚至夜间专注时段，适合主力「{labels['dark-1-gold']}」(dark-1-gold) "
+            f"或冷静「{labels['dark-3-blue']}」(dark-3-blue)"
+        )
+    return (
+        f"深夜长续航时段，推荐护眼低刺激的「{labels['dark-2-green']}」(dark-2-green) "
+        f"或「{labels['dark-1-gold']}」(dark-1-gold)"
+    )
+
+
 def cmd_draw(args: argparse.Namespace) -> int:
     entries = parse_charms()
     if not entries:
         raise SystemExit("No charm entries parsed from world-charms.md")
 
     if args.list:
+        if args.country is not None or args.theme is not None or args.date is not None or args.random:
+            raise SystemExit("--list cannot be combined with --country, --theme, --date, or --random.")
         if args.pretty:
-            print(f"{'#':<4} {'国家/地区':<10} {'幸运象征':<12} {'推荐主题 ID':<18} {'核心寓意'}")
+            hdr = (
+                f"{pad_display('#', 4)} {pad_display('国家/地区', 12)} "
+                f"{pad_display('幸运象征', 18)} {pad_display('推荐主题 ID', 15)} 核心寓意"
+            )
+            print(hdr)
             print("-" * 78)
             for e in entries:
-                print(f"{e['id']:02d}   {e['country']:<10} {e['charm']:<12} {e['theme_id']:<18} {e['meaning']}")
+                print(
+                    f"{e['id']:02d}   {pad_display(e['country'], 12)} "
+                    f"{pad_display(e['charm'], 18)} {pad_display(e['theme_id'], 15)} {e['meaning']}"
+                )
         else:
             print(json.dumps(entries, ensure_ascii=False, indent=2))
         return 0
 
-    chosen = None
+    pool = entries
+    if args.theme is not None:
+        norm_tid = normalize_theme_id(args.theme)
+        if norm_tid not in THEME_ASSET_PREFIX:
+            raise SystemExit(f"Unknown --theme '{args.theme}'. Available: {', '.join(THEME_ORDER)}")
+        pool = [e for e in pool if e["theme_id"] == norm_tid]
+        if not pool:
+            raise SystemExit(f"No charm matched theme '{norm_tid}'.")
     if args.country is not None:
         q = args.country.strip().lower()
         if not q:
             raise SystemExit("Invalid --country value: query cannot be empty.")
         matches = [
-            e for e in entries
+            e for e in pool
             if q in e["country"].lower() or q in e["charm"].lower() or q in e["native_name"].lower()
         ]
         if not matches:
             alias_terms = CHARM_SEARCH_ALIASES.get(q, ())
             if alias_terms:
                 matches = [
-                    e for e in entries
+                    e for e in pool
                     if any(t.lower() in e["country"].lower() or t.lower() in e["charm"].lower() for t in alias_terms)
                 ]
         if not matches:
             matches = [
-                e for e in entries
+                e for e in pool
                 if q in e["origin"].lower() or q in e["meaning"].lower()
             ]
         if not matches:
             raise SystemExit(f"No charm matched '{args.country}'.")
-        chosen = matches[datetime.date.today().toordinal() % len(matches)]
-    elif args.random:
-        chosen = random.choice(entries)
+        pool = matches
+
+    if args.random:
+        chosen = random.choice(pool)
     else:
         if args.date is not None:
-            try:
-                dt = datetime.date.fromisoformat(args.date.strip())
-            except ValueError:
+            raw_dt = args.date.strip()
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw_dt):
                 raise SystemExit(f"Invalid --date '{args.date}'. Expected ISO format YYYY-MM-DD.")
+            try:
+                dt = datetime.date.fromisoformat(raw_dt)
+            except ValueError as exc:
+                raise SystemExit(f"Invalid --date '{args.date}'. Expected ISO format YYYY-MM-DD.") from exc
         else:
             dt = datetime.date.today()
-        chosen = entries[dt.toordinal() % len(entries)]
-
-    hour = datetime.datetime.now().hour
-    if 7 <= hour < 18:
-        time_tip = "日间自然光时段，适合暖调「宣纸朱金」(auspicious-ivory) 或清冷「极光晴雪」(nordic-mist)"
-    elif 18 <= hour < 22:
-        time_tip = "傍晚至夜间专注时段，适合主力「星夜鎏金」(gilded-midnight) 或冷静「爱琴蓝眼」(aegean-nazar)"
-    else:
-        time_tip = "深夜长续航时段，推荐护眼低刺激的「翡翠四叶」(emerald-clover) 或「星夜鎏金」(gilded-midnight)"
+        chosen = pool[dt.toordinal() % len(pool)]
 
     out = dict(chosen)
     out["origin_length"] = len(chosen["origin"])
-    out["time_recommendation"] = time_tip
+    out["time_recommendation"] = build_dynamic_time_tip(datetime.datetime.now().hour)
     if args.pretty:
         print(format_pretty_charm(out))
     else:
@@ -655,7 +929,8 @@ def cmd_draw(args: argparse.Namespace) -> int:
 
 
 def build_palette_audit(theme_id: str) -> dict:
-    data, _ = load_theme(theme_id)
+    tid = normalize_theme_id(theme_id)
+    data, _ = load_theme(tid)
     s = data["seeds"]
     syn = data["syntax"]
     bgs = (s["background"], s["card"], s["cardStrong"])
@@ -685,7 +960,7 @@ def build_palette_audit(theme_id: str) -> dict:
         }
 
     return {
-        "id": theme_id,
+        "id": tid,
         "label": data["label"],
         "mode": data["mode"],
         "surfaces": {
@@ -711,8 +986,7 @@ def build_palette_audit(theme_id: str) -> dict:
 
 
 def cmd_palette(args: argparse.Namespace) -> int:
-    ordered = [t for t in THEME_ORDER if t in THEME_ASSET_PREFIX]
-    targets = ordered if (not args.theme or args.theme == "all") else resolve_themes(args.theme)
+    targets = list(THEME_ORDER) if (not args.theme or args.theme == "all") else resolve_themes(args.theme)
     audits = [build_palette_audit(tid) for tid in targets]
 
     if args.format == "json":
@@ -772,18 +1046,56 @@ def cmd_palette(args: argparse.Namespace) -> int:
     return 0
 
 
-def validate_svg_file(sf: Path, errors: list[str], require_wallpaper_hooks: bool = True) -> None:
+def parse_animation_durations_sec(raw: str) -> list[float]:
+    """Extract first duration token (in seconds) from CSS animation / animation-duration properties."""
+    durations: list[float] = []
+    for prop, val in re.findall(r"\b(animation(?:-duration)?)\s*:\s*([^;\}]+)", raw, flags=re.IGNORECASE):
+        if "none" in val.lower():
+            continue
+        # First non-negative time value in an animation shorthand or animation-duration is the duration
+        m = re.search(r"(?<![-\w])(\d+(?:\.\d+)?)(ms|s)\b", val, flags=re.IGNORECASE)
+        if m:
+            num = float(m.group(1))
+            unit = m.group(2).lower()
+            durations.append(num / 1000.0 if unit == "ms" else num)
+    return durations
+
+
+def validate_svg_file(
+    sf: Path,
+    errors: list[str],
+    warnings: list[str],
+    wallpaper_kind: str | None = None,
+) -> None:
     if not sf.is_file():
         errors.append(f"missing {sf.name}")
         return
-    raw = sf.read_text(encoding="utf-8")
-    if len(raw.encode("utf-8")) > 524288 or "<!DOCTYPE" in raw or "<script" in raw.lower():
-        errors.append(f"{sf.name}: size/DTD/script violation")
+    raw_bytes = sf.read_bytes()
+    if len(raw_bytes) > 524288:
+        errors.append(f"{sf.name}: exceeds 512 KiB limit ({len(raw_bytes)}B)")
     try:
-        ET.fromstring(raw)
+        raw = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        errors.append(f"{sf.name}: invalid UTF-8 ({exc})")
+        return
+
+    low = raw.lower()
+    if "<!doctype" in low or "<!entity" in low or "<script" in low or "javascript:" in low:
+        errors.append(f"{sf.name}: DTD/entity/script violation")
+    if "@import" in low or "http://" in low or "https://" in low:
+        # Allow standard XML SVG namespace URI only
+        stripped_ns = low.replace("http://www.w3.org/2000/svg", "").replace("http://www.w3.org/1999/xlink", "")
+        if "@import" in stripped_ns or "http://" in stripped_ns or "https://" in stripped_ns:
+            errors.append(f"{sf.name}: external URL or @import subresource forbidden in secure SVG mode")
+
+    try:
+        root_el = ET.fromstring(raw)
     except ET.ParseError as exc:
         errors.append(f"{sf.name}: invalid XML ({exc})")
         return
+
+    if root_el.tag != "{http://www.w3.org/2000/svg}svg":
+        errors.append(f"{sf.name}: root element must be <svg xmlns='http://www.w3.org/2000/svg'> (got {root_el.tag})")
 
     all_ids = re.findall(r'\bid="([^"]+)"', raw)
     dup_ids = sorted(x for x in set(all_ids) if all_ids.count(x) > 1)
@@ -795,12 +1107,19 @@ def validate_svg_file(sf: Path, errors: list[str], require_wallpaper_hooks: bool
     if missing_refs:
         errors.append(f"{sf.name}: broken SVG refs {missing_refs}")
 
-    if require_wallpaper_hooks:
-        for req in ("edgeFeatherH", "edgeFeatherV", "prefers-reduced-motion: reduce", "max-width: 768px", "max-width: 480px", "LUCKY-ANIM-HOOK"):
+    if wallpaper_kind is not None:
+        base_reqs = ["edgeFeatherH", "edgeFeatherV", "prefers-reduced-motion: reduce", "LUCKY-ANIM-HOOK"]
+        if wallpaper_kind == "home":
+            base_reqs += ["max-width: 1080px", "max-width: 768px", "max-width: 520px"]
+        elif wallpaper_kind == "chat":
+            base_reqs += ["max-width: 1080px", "max-width: 900px"]
+        for req in base_reqs:
             if req not in raw:
                 errors.append(f"{sf.name}: missing {req}")
-        durs = [float(x) for x in re.findall(r"animation:[^;]*?\b(\d+(?:\.\d+)?)s\b", raw)]
-        bad = [x for x in durs if x < 12.0 or x > 28.0]
+        if "LUCKY-PRM-ALWAYS" in raw:
+            warnings.append(f"{sf.name}: motion is set to ALWAYS (bypasses OS prefers-reduced-motion; run 'motion on' before release)")
+        durs = parse_animation_durations_sec(raw)
+        bad = [round(x, 4) for x in durs if x < 12.0 or x > 28.0]
         if bad:
             errors.append(f"{sf.name}: animation duration outside 12-28s: {bad}")
 
@@ -809,21 +1128,30 @@ def cmd_validate(_args: argparse.Namespace) -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
-    try:
-        pj = json.loads(strip_jsonc((PLUGIN_ROOT / "plugin.json").read_text(encoding="utf-8")))
-    except Exception as exc:
-        errors.append(f"plugin.json parse error: {exc}")
+    pj_path = PLUGIN_ROOT / "plugin.json"
+    if not pj_path.is_file():
+        errors.append("plugin.json missing")
+        pj = {}
+    else:
+        try:
+            pj = json.loads(strip_jsonc(pj_path.read_bytes().decode("utf-8-sig")))
+        except Exception as exc:
+            errors.append(f"plugin.json parse error: {exc}")
+            pj = {}
+
+    if not isinstance(pj, dict):
+        errors.append("plugin.json root must be a JSON object")
         pj = {}
 
     allowed = {
         "$schema", "name", "displayName", "version", "description", "logo",
         "suggestedPrompts", "skills", "author", "homepage", "repository",
-        "license", "keywords", "disabled",
+        "license", "keywords", "disabled", "extensions",
     }
     extra_keys = set(pj) - allowed
     if extra_keys:
         errors.append(f"plugin.json unknown keys: {sorted(extra_keys)}")
-    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", pj.get("name", "")):
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", str(pj.get("name", ""))):
         errors.append(f"plugin.json name not kebab-case: {pj.get('name')}")
     if not pj.get("displayName"):
         errors.append("plugin.json missing displayName")
@@ -832,20 +1160,26 @@ def cmd_validate(_args: argparse.Namespace) -> int:
     if not pj.get("author"):
         errors.append("plugin.json missing author (required for Marketplace publishing)")
     logo_rel = pj.get("logo", "")
-    logo_path = (PLUGIN_ROOT / logo_rel).resolve() if logo_rel else None
-    if not logo_path or not logo_path.is_file() or not str(logo_path).startswith(str(PLUGIN_ROOT.resolve())):
-        errors.append("plugin.json logo missing or outside plugin root")
-    if len(pj.get("suggestedPrompts", [])) != 3:
-        errors.append("suggestedPrompts must have exactly 3 items")
+    if not isinstance(logo_rel, str) or not logo_rel or Path(logo_rel).is_absolute() or "://" in logo_rel:
+        errors.append("plugin.json logo missing or not a relative local path")
+    else:
+        logo_path = (PLUGIN_ROOT / logo_rel).resolve()
+        if not is_within_root(logo_path, PLUGIN_ROOT) or not logo_path.is_file():
+            errors.append("plugin.json logo missing or escapes plugin root")
+    prompts = pj.get("suggestedPrompts", [])
+    if not isinstance(prompts, list) or not (1 <= len(prompts) <= 3) or any(not str(x).strip() for x in prompts):
+        errors.append("suggestedPrompts must be a list of 1..3 non-empty strings")
     if not (PLUGIN_ROOT / "README.md").is_file():
         errors.append("README.md missing")
+    if pj.get("license") and not (PLUGIN_ROOT / "LICENSE").is_file():
+        errors.append("LICENSE file missing while plugin.json declares license")
 
     hex6 = re.compile(r"^#[0-9A-Fa-f]{6}$")
-    hex_any = re.compile(r"^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
-    theme_files = sorted(THEMES_DIR.glob("*.json"))
+    hex_any = re.compile(r"^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
+    theme_files = sorted(THEMES_DIR.glob("*.json")) if THEMES_DIR.is_dir() else []
     seen_ids: set[str] = set()
     seen_mode_labels: set[tuple[str, str]] = set()
-    parsed_themes: dict[str, dict] = {}
+    valid_cli_themes: dict[str, dict] = {}
 
     for tf in theme_files:
         tid = tf.stem
@@ -853,13 +1187,17 @@ def cmd_validate(_args: argparse.Namespace) -> int:
         if len(raw_bytes) > 65536:
             errors.append(f"{tf.name}: exceeds 64 KiB limit ({len(raw_bytes)}B)")
         try:
-            data = json.loads(strip_jsonc(raw_bytes.decode("utf-8")))
+            data = json.loads(strip_jsonc(raw_bytes.decode("utf-8-sig")))
         except Exception as exc:
             errors.append(f"{tf.name}: JSONC parse error ({exc})")
             continue
-        parsed_themes[tid] = data
+        if not isinstance(data, dict):
+            errors.append(f"{tf.name}: root must be an object")
+            continue
 
-        declared_id = data.get("id", tid)
+        declared_id = str(data.get("id", tid))
+        if declared_id != tid:
+            errors.append(f"{tf.name}: declared id '{declared_id}' does not match filename stem '{tid}'")
         if declared_id in seen_ids:
             errors.append(f"{tf.name}: duplicate theme id '{declared_id}'")
         seen_ids.add(declared_id)
@@ -868,39 +1206,54 @@ def cmd_validate(_args: argparse.Namespace) -> int:
         if mode not in {"dark", "light"}:
             errors.append(f"{tf.name}: invalid mode '{data.get('mode')}'")
             continue
-        label = str(data.get("label", declared_id))
-        if label in RESERVED_LABELS["both"] or label in RESERVED_LABELS[mode]:
+        label = str(data.get("label", declared_id)).strip()
+        if not label:
+            errors.append(f"{tf.name}: empty label")
+        low_label = label.lower()
+        if low_label in RESERVED_LABELS["both"] or low_label in RESERVED_LABELS[mode]:
             errors.append(f"{tf.name}: reserved built-in label '{label}'")
-        if (mode, label) in seen_mode_labels:
+        if (mode, low_label) in seen_mode_labels:
             errors.append(f"{tf.name}: duplicate ({mode}, '{label}')")
-        seen_mode_labels.add((mode, label))
+        seen_mode_labels.add((mode, low_label))
 
-        s = data.get("seeds", {})
-        syn = data.get("syntax", {})
+        s = data.get("seeds")
+        syn = data.get("syntax")
         if not isinstance(s, dict) or not isinstance(syn, dict):
             errors.append(f"{tf.name}: seeds/syntax must be objects")
             continue
 
+        theme_ok = True
         if s.get("background") != s.get("sidebar"):
             errors.append(f"{tid}: background != sidebar")
-        for ck in ("card", "cardStrong", "background", "sidebar", "sidebarStrong", "foreground", "primary", "primaryForeground", "codeForeground"):
+            theme_ok = False
+        for ck in REQUIRED_OPAQUE_SEEDS:
             if not hex6.match(str(s.get(ck, ""))):
-                errors.append(f"{tid}: {ck}={s.get(ck)} is not opaque 6-digit hex")
-        for ek in ("homeGlow", "border", "cardBorder", "link", "success", "warning", "error", "borderStrong", "cardBorderStrong"):
+                errors.append(f"{tid}: seeds.{ck}={s.get(ck)!r} is missing or not opaque 6-digit hex")
+                theme_ok = False
+        for rk in REQUIRED_ALPHA_OR_HEX_SEEDS:
+            if not hex_any.match(str(s.get(rk, ""))):
+                errors.append(f"{tid}: seeds.{rk}={s.get(rk)!r} is missing or not valid hex")
+                theme_ok = False
+        for ek in OPTIONAL_HEX_SEEDS:
             if ek in s and not hex_any.match(str(s[ek])):
-                errors.append(f"{tid}: {ek}={s[ek]} is not valid hex")
+                errors.append(f"{tid}: seeds.{ek}={s[ek]!r} is not valid hex")
+                theme_ok = False
 
         missing_syn = sorted(OFFICIAL_SYNTAX_KEYS - set(syn))
         extra_syn = sorted(set(syn) - OFFICIAL_SYNTAX_KEYS)
         if missing_syn:
             errors.append(f"{tid}: missing syntax keys {missing_syn}")
+            theme_ok = False
         if extra_syn:
             errors.append(f"{tid}: unknown syntax keys {extra_syn}")
+            theme_ok = False
         for sk, sv in syn.items():
             if not hex6.match(str(sv)):
-                errors.append(f"{tid}: syntax.{sk}={sv} is not 6-digit hex")
+                errors.append(f"{tid}: syntax.{sk}={sv!r} is not 6-digit hex")
+                theme_ok = False
 
-        if not missing_syn and all(hex6.match(str(s.get(k, ""))) for k in ("foreground", "background", "card", "cardStrong", "primary", "primaryForeground", "codeForeground", "link", "success", "warning", "error")):
+        if theme_ok:
+            valid_cli_themes[tid] = data
             body_cr, min_cr = theme_min_cr(data)
             if body_cr < 7.0:
                 warnings.append(f"{tid}: body CR {body_cr:.2f} < 7.0 AAA")
@@ -923,7 +1276,7 @@ def cmd_validate(_args: argparse.Namespace) -> int:
                     errors.append(f"{tid}: wallpapers.{surface}.src invalid '{src}'")
                 else:
                     resolved = (PLUGIN_ROOT / src).resolve()
-                    if not str(resolved).startswith(str(PLUGIN_ROOT.resolve())) or not resolved.is_file():
+                    if not is_within_root(resolved, PLUGIN_ROOT) or not resolved.is_file():
                         errors.append(f"{tid}: wallpapers.{surface}.src missing or escapes root '{src}'")
                 rendering = cfg.get("rendering", "auto")
                 if rendering not in {"auto", "pixelated"}:
@@ -932,42 +1285,35 @@ def cmd_validate(_args: argparse.Namespace) -> int:
                 if not isinstance(opacity, (int, float)) or isinstance(opacity, bool) or not (0 < opacity <= 1):
                     errors.append(f"{tid}: wallpapers.{surface}.opacity must be in (0, 1], got {opacity!r}")
 
-    for tid, prefix in sorted(THEME_ASSET_PREFIX.items()):
+    for tid, prefix in THEME_ASSET_PREFIX.items():
         if tid not in seen_ids:
             errors.append(f"missing theme file themes/{tid}.json")
-        for kind in ("home", "chat"):
-            validate_svg_file(ASSETS_DIR / f"{prefix}-{kind}.svg", errors, require_wallpaper_hooks=True)
+        validate_svg_file(ASSETS_DIR / f"{prefix}-home.svg", errors, warnings, wallpaper_kind="home")
+        validate_svg_file(ASSETS_DIR / f"{prefix}-chat.svg", errors, warnings, wallpaper_kind="chat")
 
-    validate_svg_file(ASSETS_DIR / "logo.svg", errors, require_wallpaper_hooks=False)
+    unexpected_themes = sorted(seen_ids - set(THEME_ASSET_PREFIX))
+    if unexpected_themes:
+        errors.append(f"unexpected extra theme files in themes/: {unexpected_themes}")
+
+    validate_svg_file(ASSETS_DIR / "logo.svg", errors, warnings, wallpaper_kind=None)
 
     if DOCS_DIR.is_dir():
         for doc_svg in sorted(DOCS_DIR.glob("*.svg")):
-            validate_svg_file(doc_svg, errors, require_wallpaper_hooks=False)
-
-    adaptive_values = set(ADAPTIVE_IDS.values())
-    adaptive_sources = current_adaptive_sources()
-    for mode, aid in ADAPTIVE_IDS.items():
-        if aid not in parsed_themes:
-            errors.append(f"missing adaptive theme themes/{aid}.json (run: lucky_ctl.py adaptive)")
-            continue
-        try:
-            expected, _ = build_adaptive_theme(adaptive_sources[mode], mode)
-        except SystemExit as exc:
-            errors.append(str(exc))
-            continue
-        if parsed_themes[aid] != expected:
-            errors.append(f"themes/{aid}.json out of sync with {adaptive_sources[mode]} (run: lucky_ctl.py adaptive)")
+            validate_svg_file(doc_svg, errors, warnings, wallpaper_kind=None)
 
     if BUNDLED_CLI_DIR.is_dir():
-        for tid, tdata in sorted(parsed_themes.items()):
-            if tid in adaptive_values:
-                continue
+        expected_cli_files = {f"world-lucky-{tid}.json" for tid in THEME_ORDER}
+        actual_cli_files = {p.name for p in BUNDLED_CLI_DIR.glob("*.json")}
+        stale_cli_files = sorted(actual_cli_files - expected_cli_files)
+        if stale_cli_files:
+            errors.append(f"docs/cli-themes contains stale files: {stale_cli_files}")
+        for tid, tdata in sorted(valid_cli_themes.items()):
             bundled_file = BUNDLED_CLI_DIR / f"world-lucky-{tid}.json"
             if not bundled_file.is_file():
                 errors.append(f"docs/cli-themes missing world-lucky-{tid}.json")
                 continue
             try:
-                actual_cli = json.loads(bundled_file.read_text(encoding="utf-8"))
+                actual_cli = json.loads(bundled_file.read_bytes().decode("utf-8-sig"))
             except Exception as exc:
                 errors.append(f"{bundled_file.name}: invalid JSON ({exc})")
                 continue
@@ -982,19 +1328,31 @@ def cmd_validate(_args: argparse.Namespace) -> int:
             if not sk_md.is_file():
                 errors.append(f"skills/{sk_dir.name}: missing SKILL.md")
                 continue
-            m = re.search(r"(?m)^name:\s*(\S+)\s*$", sk_md.read_text(encoding="utf-8"))
+            sk_text = read_utf8_text(sk_md)
+            m = re.search(r"(?m)^name:\s*(\S+)\s*$", sk_text)
             if not m or m.group(1) != sk_dir.name:
                 errors.append(f"skills/{sk_dir.name}/SKILL.md: frontmatter name mismatch")
+            if re.search(r"[A-Za-z]:\\Users\\", sk_text) or "/Users/" in sk_text:
+                errors.append(f"skills/{sk_dir.name}/SKILL.md: contains hardcoded user home path")
 
-    entries = parse_charms()
-    if len(entries) < 24:
-        errors.append(f"world-charms.md has only {len(entries)} entries (<24)")
-    over = [(e["country"], len(e["origin"])) for e in entries if len(e["origin"]) > 50]
-    if over:
-        errors.append(f"origins > 50 chars: {over}")
-    bad_themes = [(e["country"], e["theme_id"]) for e in entries if e["theme_id"] not in THEME_ASSET_PREFIX]
-    if bad_themes:
-        errors.append(f"unknown theme_ids in world-charms.md: {bad_themes}")
+    if CHARMS_MD.is_file():
+        entries = parse_charms()
+        if len(entries) < 24:
+            errors.append(f"world-charms.md has only {len(entries)} entries (<24)")
+        over = [(e["country"], len(e["origin"])) for e in entries if len(e["origin"]) > 50]
+        if over:
+            errors.append(f"origins > 50 chars: {over}")
+        raw_tids = [
+            [c.strip() for c in ln.strip().strip("|").split("|")][7].strip("`")
+            for ln in read_utf8_text(CHARMS_MD).splitlines()
+            if re.match(r"^\|\s*\d+\s*\|", ln) and len(ln.strip().strip("|").split("|")) >= 8
+        ]
+        unmigrated = [rt for rt in raw_tids if rt not in THEME_ASSET_PREFIX]
+        if unmigrated:
+            errors.append(f"unknown or unmigrated theme_ids in world-charms.md: {sorted(set(unmigrated))}")
+    else:
+        entries = []
+        errors.append("missing world-charms.md")
 
     print(f"Themes: {len(theme_files)} | Charms: {len(entries)} | Errors: {len(errors)} | Warnings: {len(warnings)}")
     for e in errors:
@@ -1011,6 +1369,10 @@ def main() -> int:
 
     sub.add_parser("status")
 
+    p_sc = sub.add_parser("scene", help="One-command work-mode preset combining opacity + motion")
+    p_sc.add_argument("preset", choices=list(SCENE_PRESETS.keys()))
+    p_sc.add_argument("--theme", default="all")
+
     p_op = sub.add_parser("opacity")
     p_op.add_argument("preset", choices=["rich", "standard", "subtle", "chat-off", "all-off"])
     p_op.add_argument("--theme", default="all")
@@ -1023,37 +1385,34 @@ def main() -> int:
     p_ex.add_argument("--theme", default="all")
     p_ex.add_argument("--out-dir", default=None, help="Custom output directory for CLI theme JSON files")
     p_ex.add_argument("--apply-adaptive", action="store_true", help="Non-destructively set adaptive dark/light themes in CLI settings.json")
-    p_ex.add_argument("--dark", default="gilded-midnight", help="Dark theme ID for --apply-adaptive")
-    p_ex.add_argument("--light", default="auspicious-ivory", help="Light theme ID for --apply-adaptive")
+    p_ex.add_argument("--dark", default=None, help="Dark theme ID for --apply-adaptive (default dark-1-gold)")
+    p_ex.add_argument("--light", default=None, help="Light theme ID for --apply-adaptive (default light-1-warm)")
     p_ex.add_argument("--settings-path", default=None, help="Override CLI settings.json path")
 
     p_dr = sub.add_parser("draw")
-    dr_group = p_dr.add_mutually_exclusive_group()
-    dr_group.add_argument("--date", default=None)
-    dr_group.add_argument("--random", action="store_true")
-    dr_group.add_argument("--country", default=None)
-    dr_group.add_argument("--list", action="store_true", help="List all 28 cultural lucky charms")
+    p_dr.add_argument("--country", default=None, help="Filter by country, region alias, or lucky charm name")
+    p_dr.add_argument("--theme", default=None, help="Filter charms matching a specific theme ID")
+    p_dr.add_argument("--list", action="store_true", help="List all 28 cultural lucky charms")
+    dr_mode = p_dr.add_mutually_exclusive_group()
+    dr_mode.add_argument("--date", default=None, help="Deterministic ISO date YYYY-MM-DD")
+    dr_mode.add_argument("--random", action="store_true", help="Pick randomly (works globally or within --country)")
     p_dr.add_argument("--pretty", action="store_true", help="Format output as a terminal card or aligned table")
 
     p_pal = sub.add_parser("palette")
     p_pal.add_argument("--theme", default="all")
     p_pal.add_argument("--format", choices=["table", "markdown", "json"], default="table")
 
-    p_ad = sub.add_parser("adaptive", help="Generate follow-system dark/light pair sharing one preset label")
-    p_ad.add_argument("--dark", default=None, help="Dark source theme ID (default gilded-midnight)")
-    p_ad.add_argument("--light", default=None, help="Light source theme ID (default auspicious-ivory)")
-
     sub.add_parser("validate")
 
     args = parser.parse_args()
     return {
         "status": cmd_status,
+        "scene": cmd_scene,
         "opacity": cmd_opacity,
         "motion": cmd_motion,
         "export-cli": cmd_export_cli,
         "draw": cmd_draw,
         "palette": cmd_palette,
-        "adaptive": cmd_adaptive,
         "validate": cmd_validate,
     }[args.cmd](args)
 

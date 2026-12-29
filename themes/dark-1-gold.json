@@ -1,7 +1,7 @@
 {
-  // World Lucky Charms — 日夜自适应 (dark) · source=gilded-midnight · 由 lucky_ctl.py adaptive 自动生成，请勿手改
-  "id": "lucky-auto-dark",
-  "label": "寰宇纳福 · 日夜自适应",
+  // World Lucky Charms v2.4.0 — 星夜黑金 (Gilded Midnight)
+  "id": "dark-1-gold",
+  "label": "星夜黑金",
   "mode": "dark",
   "seeds": {
     "background": "#121723",
@@ -52,7 +52,7 @@
     "chat": {
       "src": "assets/midnight-chat.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.9
     }
   }
 }

@@ -1,7 +1,7 @@
 {
-  // World Lucky Charms v2.3.0 — 极光晴雪 · 北欧晨曦 (Nordic Mist, Light)
-  "id": "nordic-mist",
-  "label": "极光晴雪 · 北欧晨曦",
+  // World Lucky Charms v2.4.0 — 极光冷白 (Nordic Mist)
+  "id": "light-2-cool",
+  "label": "极光冷白",
   "mode": "light",
   "seeds": {
     "background": "#F2F6FA",
@@ -52,7 +52,7 @@
     "chat": {
       "src": "assets/nordic-chat.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.9
     }
   }
 }

@@ -1,8 +1,8 @@
-# WCAG 2.1 Accessibility & Palette Engineering Specification (v2.2.0)
+# WCAG 2.1 Accessibility & Palette Engineering Specification (v2.4.0)
 
 [← 返回中文主页](../README.md) · [← Back to English README](./README.en.md)
 
-本手册由 `python scripts/lucky_ctl.py palette --format markdown` 基于 `themes/*.json` 实时计算生成，完整公开 **World Lucky Charms（寰宇纳福）** 5 套主题的全部表面色（Surfaces）、UI 种子色（UI Seeds）与 18 项 Prism 代码语法高亮色在 **三层真实背景（`background` / `card` / `cardStrong`）** 上的 WCAG 2.1 对比度实测矩阵。
+本手册由 `python scripts/lucky_ctl.py palette --format markdown` 基于 `themes/*.json` 实时计算生成，完整公开 **World Lucky Charms（寰宇纳福）** 5 套主题（3 深 + 2 浅有序分组）的全部表面色（Surfaces）、UI 种子色（UI Seeds）与 18 项 Prism 代码语法高亮色在 **三层真实背景（`background` / `card` / `cardStrong`）** 上的 WCAG 2.1 对比度实测矩阵。
 
 ## 设计工程铁律（Non-Regression Baselines）
 
@@ -16,7 +16,7 @@
 
 ## 5 套主题 Token 与三底色对比度实测矩阵
 
-### 星夜鎏金 · 寰宇纳福 (`gilded-midnight`, `dark`)
+### 星夜黑金 (`dark-1-gold`, `dark`)
 
 - **Surfaces**: `background/sidebar` `#121723` · `card` `#1A2233` · `cardStrong` `#202A40` · `sidebarStrong` `#0F141F` · CLI `border` `#403B2C`
 - **Primary CTA**: `#121723` on `#E5B94C` (**9.70:1**) · **Body AAA Floor**: **11.49:1** · **Overall AA Floor**: **4.72:1**
@@ -49,40 +49,7 @@
 | Syntax | `tag` | `#EB6E5C` | 5.90:1 | 5.24:1 | 4.72:1 | **4.72:1** |
 | Syntax | `variable` | `#EAE6DC` | 14.37:1 | 12.76:1 | 11.49:1 | **11.49:1** |
 
-### 宣纸朱金 · 东方吉运 (`auspicious-ivory`, `light`)
-
-- **Surfaces**: `background/sidebar` `#F6F1E7` · `card` `#FBF8F1` · `cardStrong` `#EDE5D4` · `sidebarStrong` `#EFE8DA` · CLI `border` `#EADBB7`
-- **Primary CTA**: `#FAF7F0` on `#B83227` (**5.57:1**) · **Body AAA Floor**: **13.42:1** · **Overall AA Floor**: **4.76:1**
-
-| Category | Token | Hex | vs `background` | vs `card` | vs `cardStrong` | Min CR |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| UI Seed | `foreground` | `#1F1D1A` | 14.94:1 | 15.85:1 | 13.42:1 | **13.42:1** |
-| UI Seed | `primary` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
-| UI Seed | `codeForeground` | `#9E2A20` | 6.65:1 | 7.06:1 | 5.97:1 | **5.97:1** |
-| UI Seed | `link` | `#1E6495` | 5.63:1 | 5.98:1 | 5.06:1 | **5.06:1** |
-| UI Seed | `success` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
-| UI Seed | `warning` | `#7E5C09` | 5.45:1 | 5.79:1 | 4.90:1 | **4.90:1** |
-| UI Seed | `error` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
-| Syntax | `attrName` | `#7E5C09` | 5.45:1 | 5.79:1 | 4.90:1 | **4.90:1** |
-| Syntax | `attrValue` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
-| Syntax | `builtin` | `#1E6495` | 5.63:1 | 5.98:1 | 5.06:1 | **5.06:1** |
-| Syntax | `className` | `#765409` | 6.13:1 | 6.51:1 | 5.51:1 | **5.51:1** |
-| Syntax | `comment` | `#685D4C` | 5.72:1 | 6.08:1 | 5.14:1 | **5.14:1** |
-| Syntax | `constant` | `#8F500D` | 5.62:1 | 5.96:1 | 5.05:1 | **5.05:1** |
-| Syntax | `deleted` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
-| Syntax | `function` | `#195682` | 6.92:1 | 7.35:1 | 6.22:1 | **6.22:1** |
-| Syntax | `inserted` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
-| Syntax | `keyword` | `#A62820` | 6.33:1 | 6.72:1 | 5.69:1 | **5.69:1** |
-| Syntax | `number` | `#8F500D` | 5.62:1 | 5.96:1 | 5.05:1 | **5.05:1** |
-| Syntax | `operator` | `#754615` | 7.06:1 | 7.49:1 | 6.34:1 | **6.34:1** |
-| Syntax | `property` | `#1E6495` | 5.63:1 | 5.98:1 | 5.06:1 | **5.06:1** |
-| Syntax | `punctuation` | `#50473B` | 8.09:1 | 8.59:1 | 7.27:1 | **7.27:1** |
-| Syntax | `regex` | `#86395C` | 6.77:1 | 7.19:1 | 6.09:1 | **6.09:1** |
-| Syntax | `string` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
-| Syntax | `tag` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
-| Syntax | `variable` | `#1F1D1A` | 14.94:1 | 15.85:1 | 13.42:1 | **13.42:1** |
-
-### 翡翠四叶 · 凯尔特林语 (`emerald-clover`, `dark`)
+### 翡翠墨绿 (`dark-2-green`, `dark`)
 
 - **Surfaces**: `background/sidebar` `#0F1A17` · `card` `#162621` · `cardStrong` `#1C302A` · `sidebarStrong` `#0C1512` · CLI `border` `#3A3B29`
 - **Primary CTA**: `#0F1A17` on `#3FC18A` (**7.80:1**) · **Body AAA Floor**: **11.89:1** · **Overall AA Floor**: **4.78:1**
@@ -115,7 +82,7 @@
 | Syntax | `tag` | `#EC7364` | 6.10:1 | 5.40:1 | 4.78:1 | **4.78:1** |
 | Syntax | `variable` | `#E6EFEA` | 15.16:1 | 13.42:1 | 11.89:1 | **11.89:1** |
 
-### 爱琴蓝眼 · 地中海守护 (`aegean-nazar`, `dark`)
+### 深海钴蓝 (`dark-3-blue`, `dark`)
 
 - **Surfaces**: `background/sidebar` `#0E1726` · `card` `#162238` · `cardStrong` `#1C2B47` · `sidebarStrong` `#0B121F` · CLI `border` `#1B3650`
 - **Primary CTA**: `#0E1726` on `#4BA3E3` (**6.54:1**) · **Body AAA Floor**: **12.10:1** · **Overall AA Floor**: **4.92:1**
@@ -148,7 +115,40 @@
 | Syntax | `tag` | `#EE7463` | 6.26:1 | 5.54:1 | 4.92:1 | **4.92:1** |
 | Syntax | `variable` | `#E8EEF5` | 15.38:1 | 13.62:1 | 12.10:1 | **12.10:1** |
 
-### 极光晴雪 · 北欧晨曦 (`nordic-mist`, `light`)
+### 宣纸暖白 (`light-1-warm`, `light`)
+
+- **Surfaces**: `background/sidebar` `#F6F1E7` · `card` `#FBF8F1` · `cardStrong` `#EDE5D4` · `sidebarStrong` `#EFE8DA` · CLI `border` `#EADBB7`
+- **Primary CTA**: `#FAF7F0` on `#B83227` (**5.57:1**) · **Body AAA Floor**: **13.42:1** · **Overall AA Floor**: **4.76:1**
+
+| Category | Token | Hex | vs `background` | vs `card` | vs `cardStrong` | Min CR |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| UI Seed | `foreground` | `#1F1D1A` | 14.94:1 | 15.85:1 | 13.42:1 | **13.42:1** |
+| UI Seed | `primary` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
+| UI Seed | `codeForeground` | `#9E2A20` | 6.65:1 | 7.06:1 | 5.97:1 | **5.97:1** |
+| UI Seed | `link` | `#1E6495` | 5.63:1 | 5.98:1 | 5.06:1 | **5.06:1** |
+| UI Seed | `success` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
+| UI Seed | `warning` | `#7E5C09` | 5.45:1 | 5.79:1 | 4.90:1 | **4.90:1** |
+| UI Seed | `error` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
+| Syntax | `attrName` | `#7E5C09` | 5.45:1 | 5.79:1 | 4.90:1 | **4.90:1** |
+| Syntax | `attrValue` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
+| Syntax | `builtin` | `#1E6495` | 5.63:1 | 5.98:1 | 5.06:1 | **5.06:1** |
+| Syntax | `className` | `#765409` | 6.13:1 | 6.51:1 | 5.51:1 | **5.51:1** |
+| Syntax | `comment` | `#685D4C` | 5.72:1 | 6.08:1 | 5.14:1 | **5.14:1** |
+| Syntax | `constant` | `#8F500D` | 5.62:1 | 5.96:1 | 5.05:1 | **5.05:1** |
+| Syntax | `deleted` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
+| Syntax | `function` | `#195682` | 6.92:1 | 7.35:1 | 6.22:1 | **6.22:1** |
+| Syntax | `inserted` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
+| Syntax | `keyword` | `#A62820` | 6.33:1 | 6.72:1 | 5.69:1 | **5.69:1** |
+| Syntax | `number` | `#8F500D` | 5.62:1 | 5.96:1 | 5.05:1 | **5.05:1** |
+| Syntax | `operator` | `#754615` | 7.06:1 | 7.49:1 | 6.34:1 | **6.34:1** |
+| Syntax | `property` | `#1E6495` | 5.63:1 | 5.98:1 | 5.06:1 | **5.06:1** |
+| Syntax | `punctuation` | `#50473B` | 8.09:1 | 8.59:1 | 7.27:1 | **7.27:1** |
+| Syntax | `regex` | `#86395C` | 6.77:1 | 7.19:1 | 6.09:1 | **6.09:1** |
+| Syntax | `string` | `#246749` | 6.00:1 | 6.36:1 | 5.39:1 | **5.39:1** |
+| Syntax | `tag` | `#B83227` | 5.29:1 | 5.62:1 | 4.76:1 | **4.76:1** |
+| Syntax | `variable` | `#1F1D1A` | 14.94:1 | 15.85:1 | 13.42:1 | **13.42:1** |
+
+### 极光冷白 (`light-2-cool`, `light`)
 
 - **Surfaces**: `background/sidebar` `#F2F6FA` · `card` `#FFFFFF` · `cardStrong` `#E5EDF5` · `sidebarStrong` `#E6EEF6` · CLI `border` `#CAD9E5`
 - **Primary CTA**: `#F7FAFD` on `#1D5B8C` (**6.85:1**) · **Body AAA Floor**: **13.74:1** · **Overall AA Floor**: **4.98:1**

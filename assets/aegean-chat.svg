@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1050" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg">
   <style>
     @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
@@ -26,12 +26,12 @@
     .dust-a { animation: riseDust 16s ease-in-out infinite; }
     .dust-b { animation: riseDust 20s ease-in-out infinite; animation-delay: -7s; }
     .dust-c { animation: riseDust 24s ease-in-out infinite; animation-delay: -13s; }
-    @media (max-width: 768px) {
-      .chat-side-crest { opacity: 0.36; }
+    @media (max-width: 1080px) {
+      .chat-side-crest { opacity: 0.24; }
       .chat-side-orbit { display: none !important; }
     }
-    @media (max-width: 480px) {
-      .chat-side-crest { display: none !important; }
+    @media (max-width: 900px) {
+      .chat-wing { display: none !important; }
     }
     /* LUCKY-ANIM-HOOK */
     @media (prefers-reduced-motion: reduce) {
@@ -39,14 +39,19 @@
     }
   </style>
   <defs>
-    <linearGradient id="maskH" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#000000"/><stop offset="2.8%" stop-color="#FFFFFF"/><stop offset="97.2%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#000000"/>
+    <linearGradient id="maskHL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#000000"/><stop offset="16%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="maskHR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/><stop offset="84%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#000000"/>
     </linearGradient>
     <linearGradient id="maskV" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#000000"/><stop offset="3.5%" stop-color="#FFFFFF"/><stop offset="96.5%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#000000"/>
     </linearGradient>
-    <mask id="edgeFeatherH"><rect width="1500" height="1050" fill="url(#maskH)"/></mask>
-    <mask id="edgeFeatherV"><rect width="1500" height="1050" fill="url(#maskV)"/></mask>
+    <mask id="edgeFeatherH"><rect x="0" y="0" width="260" height="1050" fill="url(#maskHL)"/></mask>
+    <mask id="edgeFeatherHR"><rect x="1240" y="0" width="260" height="1050" fill="url(#maskHR)"/></mask>
+    <mask id="edgeFeatherV"><rect x="0" y="0" width="260" height="1050" fill="url(#maskV)"/></mask>
+    <mask id="edgeFeatherVR"><rect x="1240" y="0" width="260" height="1050" fill="url(#maskV)"/></mask>
     <linearGradient id="foil" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FCE096"/><stop offset="48%" stop-color="#E3B341"/><stop offset="100%" stop-color="#987018"/>
     </linearGradient>
@@ -162,68 +167,75 @@
     </g>
   </defs>
 
-  <g mask="url(#edgeFeatherH)">
-    <g mask="url(#edgeFeatherV)">
-      <!-- Atmospheric 6-Point Wing Glows (strictly outside central reading column) -->
-      <g opacity="0.11">
+  <!-- Left Wing: edge-pinned to xMin so object-cover never crops crests in split-screen -->
+  <svg class="chat-wing" x="0" y="0" width="100%" height="100%" viewBox="0 0 260 1050" preserveAspectRatio="xMinYMid meet">
+    <g mask="url(#edgeFeatherH)">
+      <g mask="url(#edgeFeatherV)">
+        <g opacity="0.11">
         <circle cx="116" cy="148" r="138" fill="url(#haloLeft)" class="breathe"/>
-        <circle cx="1384" cy="148" r="138" fill="url(#haloRight)" class="breathe-slow"/>
         <circle cx="110" cy="525" r="120" fill="url(#haloMain)" class="breathe-slow"/>
-        <circle cx="1390" cy="525" r="120" fill="url(#haloMain)" class="breathe"/>
         <circle cx="116" cy="895" r="138" fill="url(#haloMain)" class="breathe"/>
-        <circle cx="1384" cy="895" r="138" fill="url(#haloLeft)" class="breathe-slow"/>
-      </g>
-
-      <!-- Dual Flowing Gold-Thread Constellation Ribbons & Cloud Knots -->
-      <g class="chat-side-orbit" fill="none" stroke-linecap="round" opacity="0.34">
-        <!-- Left double braided celestial flow -->
+        </g>
+        <g class="chat-side-orbit" fill="none" stroke-linecap="round" opacity="0.24">
         <path d="M114 218 C82 330, 82 405, 110 468 M110 582 C82 645, 82 720, 114 832" stroke="url(#orbitV)" stroke-width="1.05" stroke-dasharray="5 8" class="orbit-flow"/>
         <path d="M126 226 C148 335, 148 405, 122 468 M122 582 C148 645, 148 715, 126 824" stroke="url(#orbitV)" stroke-width="0.65" stroke-dasharray="2 7" class="orbit-flow-rev" opacity="0.72"/>
-        <!-- Right double braided celestial flow -->
-        <path d="M1386 218 C1418 330, 1418 405, 1390 468 M1390 582 C1418 645, 1418 720, 1386 832" stroke="url(#orbitV)" stroke-width="1.05" stroke-dasharray="5 8" class="orbit-flow"/>
-        <path d="M1374 226 C1352 335, 1352 405, 1378 468 M1378 582 C1352 645, 1352 715, 1374 824" stroke="url(#orbitV)" stroke-width="0.65" stroke-dasharray="2 7" class="orbit-flow-rev" opacity="0.72"/>
-        <!-- Symmetric Geometric Cloud Knots & Astrolabe Waypoints -->
         <g transform="translate(86, 286) scale(0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
-        <g transform="translate(1414, 286) scale(-0.66, 0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
         <g transform="translate(86, 738) scale(0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
-        <g transform="translate(1414, 738) scale(-0.66, 0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
         <g transform="translate(114, 380) scale(0.76)" class="breathe"><use href="#astro-cross"/></g>
-        <g transform="translate(1386, 380) scale(0.76)" class="breathe-slow"><use href="#astro-cross"/></g>
         <g transform="translate(114, 670) scale(0.76)" class="breathe-slow"><use href="#astro-cross"/></g>
-        <g transform="translate(1386, 670) scale(0.76)" class="breathe"><use href="#astro-cross"/></g>
-      </g>
-
-      <!-- 6 Culturally Distinct Kinetic Crests (3 Left Wing + 3 Right Wing) -->
-      <g class="chat-side-crest" opacity="0.58">
-        <!-- Left Wing: Top, Mid Waist, Bottom -->
+        </g>
+        <g class="chat-side-crest" opacity="0.46">
         <g transform="translate(66, 94) scale(0.86)"><g class="float-a"><use href="#crest-nazar"/></g></g>
         <g transform="translate(68, 476) scale(0.78)"><g class="float-b"><use href="#crest-crane"/></g></g>
-        <g transform="translate(66, 840) scale(0.86)"><g class="float-c"><use href="#crest-hannu"/></g></g>
-        <!-- Right Wing: Top, Mid Waist, Bottom -->
-        <g transform="translate(1331, 94) scale(0.86)"><g class="float-b"><use href="#crest-ankh"/></g></g>
-        <g transform="translate(1338, 476) scale(0.78)"><g class="float-c"><use href="#crest-astrolabe"/></g></g>
-        <g transform="translate(1331, 840) scale(0.86)"><g class="float-a"><use href="#crest-lotus"/></g></g>
-      </g>
-
-      <!-- Twinkling 4-Point Polaris Micro-Stars & Rising Gold Dust Along Both Wings -->
-      <g class="chat-side-crest" opacity="0.72">
+        <g transform="translate(66, 806) scale(0.86)"><g class="float-c"><use href="#crest-hannu"/></g></g>
+        </g>
+        <g class="chat-side-crest" opacity="0.56">
         <g transform="translate(182, 114) scale(0.68)" class="star-a"><use href="#star4"/></g>
-        <g transform="translate(1318, 114) scale(0.68)" class="star-b"><use href="#star4"/></g>
         <g transform="translate(178, 476) scale(0.58)" class="star-c"><use href="#star4"/></g>
-        <g transform="translate(1322, 476) scale(0.58)" class="star-a"><use href="#star4"/></g>
-        <g transform="translate(182, 926) scale(0.68)" class="star-b"><use href="#star4"/></g>
-        <g transform="translate(1318, 926) scale(0.68)" class="star-c"><use href="#star4"/></g>
+        <g transform="translate(182, 892) scale(0.68)" class="star-b"><use href="#star4"/></g>
         <circle cx="152" cy="242" r="1.9" fill="#FCE096" class="dust-a"/>
-        <circle cx="1348" cy="242" r="1.9" fill="#FCE096" class="dust-b"/>
         <circle cx="72" cy="348" r="1.6" fill="#4BA3E3" class="dust-c"/>
-        <circle cx="1428" cy="348" r="1.6" fill="#5CB4F2" class="dust-a"/>
         <circle cx="164" cy="596" r="1.8" fill="#4CC99A" class="dust-b"/>
-        <circle cx="1336" cy="596" r="1.8" fill="#E3B341" class="dust-c"/>
         <circle cx="74" cy="706" r="1.6" fill="#FCE096" class="dust-a"/>
-        <circle cx="1426" cy="706" r="1.6" fill="#4BA3E3" class="dust-b"/>
         <circle cx="152" cy="810" r="1.8" fill="#FCE096" class="dust-c"/>
-        <circle cx="1348" cy="810" r="1.8" fill="#5CB4F2" class="dust-a"/>
+        </g>
       </g>
     </g>
-  </g>
+  </svg>
+
+  <!-- Right Wing: edge-pinned to xMax so object-cover never crops crests in split-screen -->
+  <svg class="chat-wing" x="0" y="0" width="100%" height="100%" viewBox="1240 0 260 1050" preserveAspectRatio="xMaxYMid meet">
+    <g mask="url(#edgeFeatherHR)">
+      <g mask="url(#edgeFeatherVR)">
+        <g opacity="0.11">
+        <circle cx="1384" cy="148" r="138" fill="url(#haloRight)" class="breathe-slow"/>
+        <circle cx="1390" cy="525" r="120" fill="url(#haloMain)" class="breathe"/>
+        <circle cx="1384" cy="895" r="138" fill="url(#haloLeft)" class="breathe-slow"/>
+        </g>
+        <g class="chat-side-orbit" fill="none" stroke-linecap="round" opacity="0.24">
+        <path d="M1386 218 C1418 330, 1418 405, 1390 468 M1390 582 C1418 645, 1418 720, 1386 832" stroke="url(#orbitV)" stroke-width="1.05" stroke-dasharray="5 8" class="orbit-flow"/>
+        <path d="M1374 226 C1352 335, 1352 405, 1378 468 M1378 582 C1352 645, 1352 715, 1374 824" stroke="url(#orbitV)" stroke-width="0.65" stroke-dasharray="2 7" class="orbit-flow-rev" opacity="0.72"/>
+        <g transform="translate(1414, 286) scale(-0.66, 0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
+        <g transform="translate(1414, 738) scale(-0.66, 0.66)" opacity="0.88"><use href="#cloud-geo"/></g>
+        <g transform="translate(1386, 380) scale(0.76)" class="breathe-slow"><use href="#astro-cross"/></g>
+        <g transform="translate(1386, 670) scale(0.76)" class="breathe"><use href="#astro-cross"/></g>
+        </g>
+        <g class="chat-side-crest" opacity="0.46">
+        <g transform="translate(1331, 94) scale(0.86)"><g class="float-b"><use href="#crest-ankh"/></g></g>
+        <g transform="translate(1338, 476) scale(0.78)"><g class="float-c"><use href="#crest-astrolabe"/></g></g>
+        <g transform="translate(1331, 806) scale(0.86)"><g class="float-a"><use href="#crest-lotus"/></g></g>
+        </g>
+        <g class="chat-side-crest" opacity="0.56">
+        <g transform="translate(1318, 114) scale(0.68)" class="star-b"><use href="#star4"/></g>
+        <g transform="translate(1322, 476) scale(0.58)" class="star-a"><use href="#star4"/></g>
+        <g transform="translate(1318, 892) scale(0.68)" class="star-c"><use href="#star4"/></g>
+        <circle cx="1348" cy="242" r="1.9" fill="#FCE096" class="dust-b"/>
+        <circle cx="1428" cy="348" r="1.6" fill="#5CB4F2" class="dust-a"/>
+        <circle cx="1336" cy="596" r="1.8" fill="#E3B341" class="dust-c"/>
+        <circle cx="1426" cy="706" r="1.6" fill="#4BA3E3" class="dust-b"/>
+        <circle cx="1348" cy="810" r="1.8" fill="#5CB4F2" class="dust-a"/>
+        </g>
+      </g>
+    </g>
+  </svg>
 </svg>

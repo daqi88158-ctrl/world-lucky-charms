@@ -1,7 +1,7 @@
 {
-  // World Lucky Charms v2.3.0 — 宣纸朱金 · 东方吉运 (Auspicious Ivory)
-  "id": "auspicious-ivory",
-  "label": "宣纸朱金 · 东方吉运",
+  // World Lucky Charms v2.4.0 — 宣纸暖白 (Auspicious Ivory)
+  "id": "light-1-warm",
+  "label": "宣纸暖白",
   "mode": "light",
   "seeds": {
     "background": "#F6F1E7",
@@ -52,7 +52,7 @@
     "chat": {
       "src": "assets/ivory-chat.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.9
     }
   }
 }

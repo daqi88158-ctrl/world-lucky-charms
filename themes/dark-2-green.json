@@ -1,7 +1,7 @@
 {
-  // World Lucky Charms v2.3.0 — 翡翠四叶 · 凯尔特林语 (Emerald Clover)
-  "id": "emerald-clover",
-  "label": "翡翠四叶 · 凯尔特林语",
+  // World Lucky Charms v2.4.0 — 翡翠墨绿 (Emerald Clover)
+  "id": "dark-2-green",
+  "label": "翡翠墨绿",
   "mode": "dark",
   "seeds": {
     "background": "#0F1A17",
@@ -52,7 +52,7 @@
     "chat": {
       "src": "assets/emerald-chat.svg",
       "rendering": "auto",
-      "opacity": 1
+      "opacity": 0.9
     }
   }
 }
